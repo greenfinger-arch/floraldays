@@ -16,7 +16,6 @@ function escapeText(str = '') {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // 1. 모바일 메뉴 토글
   const menuToggle = document.getElementById('menuToggle');
   const mainNav = document.getElementById('mainNav');
   if (menuToggle && mainNav) {
@@ -54,7 +53,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const query = searchQuery.trim().toLowerCase();
     const isFiltering = Boolean(query) || (activeSeries && activeSeries !== 'all');
 
-    // 필터나 검색어가 없을 때는 build.js가 생성한 정적 HTML을 그대로 유지
     if (!isFiltering) {
       grid.innerHTML = initialGridHtml;
       if (filterStatusText) {
@@ -105,7 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const safeThumb = escapeText(article.thumbnail || '/images/logo.png');
       const safeUrl = `/${encodeURIComponent(article.slug)}`;
       const seriesTag = article.series
-        ? `<span class="card-series-tag">📁 ${escapeText(article.series)}</span>`
+        ? `<span class="card-series-tag">${escapeText(article.series)}</span>`
         : '';
 
       return `
