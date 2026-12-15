@@ -45,6 +45,42 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+function extractSeriesName(title = '') {
+  const clean = String(title || '').trim();
+  if (!clean) return '';
+
+  // 예: "[기획 연재] 식물 창업·전업 & 매장 리뉴얼 마스터 클래스 시즌 4. ①..."
+  const match = clean.match(
+    /^\[(?:기획\s*연재|연재|시리즈)\]\s*(.+?)(?:\s+시즌\s*\d+|\s*\d+\s*(?:부|편|강|회|장)|\s*[.:]\s*[①-⑳]|\s*[-–—]\s*\d+\s*(?:부|편|회)|$)/
+  );
+  return match && match[1] ? match[1].trim() : '';
+}
+
+function parsePublishDate(rawValue) {
+  if (!rawValue) return new Date(0);
+  if (rawValue instanceof Date) return rawValue;
+
+  const str = String(rawValue).trim();
+  const dateOnlyMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]) - 1;
+    const day = Number(dateOnlyMatch[3]);
+    return new Date(year, month, day, 0, 0, 0, 0);
+  }
+
+  const parsed = new Date(str);
+  return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
+}
+
+function formatDateStr(rawValue, parsedDate) {
+  if (!rawValue) return '';
+  const str = String(rawValue).trim();
+  const dateOnlyMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (dateOnlyMatch) return dateOnlyMatch[1];
+  return parsedDate.getTime() > 0 ? parsedDate.toISOString().slice(0, 10) : '';
+}
+
 function cleanMarkdownFormatting(html) {
   if (!html) return '';
   return html
@@ -101,7 +137,10 @@ function renderCardsHtml(articles) {
 
   return articles.map(article => {
     const thumb = escapeHtml(normalizeThumbnail(article.thumbnail));
-    const title = escapeHtml(article.title);
+    const cleanTitle = escapeHtml(article.title.replace(/^\[(?:기획\s*연재|연재|시리즈)\]\s*/, ''));
+    const seriesTag = article.series
+      ? `<span class="card-series-tag">📁 ${escapeHtml(article.series)}</span>`
+      : '';
     const category = escapeHtml(article.category);
     const summary = escapeHtml(article.summary);
     const dateStr = escapeHtml(article.dateStr);
@@ -111,11 +150,12 @@ function renderCardsHtml(articles) {
       <article class="info-card">
         <div class="card-image">
           <span class="badge badge-green">${category}</span>
-          <img src="${thumb}" alt="${title}" loading="lazy">
+          <img src="${thumb}" alt="${cleanTitle}" loading="lazy">
         </div>
         <div class="card-body">
+          ${seriesTag}
           <h3 class="card-title">
-            <a href="${url}">${title}</a>
+            <a href="${url}">${cleanTitle}</a>
           </h3>
           <p class="card-text">${summary}</p>
           <div class="card-meta">
@@ -249,28 +289,35 @@ function run() {
     .map(file => {
       const raw = fs.readFileSync(path.join(POSTS_DIR, file), 'utf8');
       const { meta, body } = parseFrontmatter(raw);
-      const rawDate = meta.date ? new Date(meta.date) : new Date(0);
+      if (meta.draft === true || String(meta.draft).toLowerCase() === 'true') {
+        return null;
+      }
+
+      const rawDate = parsePublishDate(meta.date);
       const slug = String(
-        meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')
+        meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/i, '')
       ).trim();
+      const title = String(meta.title || slug).trim();
       const category = String(meta.category || '기타').trim();
       const categoryKey = String(meta.categoryKey || CATEGORY_MAP[category] || '').trim();
+      const series = String(meta.series || extractSeriesName(title) || '').trim();
 
       return {
         file,
         slug,
-        title: String(meta.title || slug).trim(),
+        title,
+        series,
         category,
         categoryKey,
         summary: String(meta.excerpt || meta.summary || meta.description || '').trim(),
         thumbnail: String(meta.thumbnail || '').trim(),
         isPillar: meta.is_pillar === true,
         rawDate,
-        dateStr: meta.date ? new Date(meta.date).toISOString().slice(0, 10) : '',
+        dateStr: formatDateStr(meta.date, rawDate),
         body
       };
     })
-    .filter(item => item.rawDate <= now)
+    .filter(item => item && item.rawDate <= now)
     .sort((a, b) => b.rawDate - a.rawDate);
 
   // 1. index.html 및 카테고리 페이지 갱신
@@ -306,9 +353,17 @@ function run() {
     }
   }
 
-  // 3. sitemap.xml 생성
+  // 3. 클라이언트 빠른 검색 및 시리즈 필터링용 경량 JSON 생성 (본문 제외)
+  const lightIndex = published.map(({ body, file, rawDate, ...rest }) => rest);
+  fs.writeFileSync(
+    path.join(ROOT_DIR, 'posts-data.json'),
+    JSON.stringify(lightIndex, null, 2),
+    'utf8'
+  );
+
+  // 4. sitemap.xml 생성
   fs.writeFileSync(path.join(ROOT_DIR, 'sitemap.xml'), buildSitemap(published), 'utf8');
-  console.log(`빌드 완료: 발행 글 ${published.length}개 처리, sitemap.xml 갱신됨.`);
+  console.log(`빌드 완료: 발행 글 ${published.length}개 처리, posts-data.json 및 sitemap.xml 갱신됨.`);
 }
 
 run();
