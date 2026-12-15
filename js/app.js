@@ -1,17 +1,3 @@
-const GITHUB_REPO = "greenfinger-arch/floraldays";
-const GITHUB_BRANCH = "main";
-
-// 한글 카테고리명과 HTML data-category 키값 매핑
-const CATEGORY_MAP = {
-  "나무의사·국가자격증 스터디": "study",
-  "수목진료 및 병해충 실무 SOP": "sop",
-  "식물 트렌드 & 스마트 가드닝": "trend",
-  "홈가드닝 & 반려식물 클리닉": "homecare",
-  "도시숲, 생태 및 나무 인문학": "ecostory",
-  "식물 창업·전업 & 매장 리뉴얼": "biz"
-};
-
-// 키값으로 한글 카테고리명을 찾는 역매핑
 const REVERSE_CATEGORY_MAP = {
   "study": "나무의사·국가자격증 스터디",
   "sop": "수목진료 및 병해충 실무 SOP",
@@ -21,6 +7,14 @@ const REVERSE_CATEGORY_MAP = {
   "biz": "식물 창업·전업 & 매장 리뉴얼"
 };
 
+function escapeText(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // 1. 모바일 메뉴 토글
   const menuToggle = document.getElementById('menuToggle');
@@ -29,151 +23,173 @@ document.addEventListener("DOMContentLoaded", async () => {
     menuToggle.addEventListener('click', () => mainNav.classList.toggle('open'));
   }
 
-  // 2. 글로벌 링크 클릭 예외 처리
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a');
-    if (!link) return;
-
-    const href = link.getAttribute('href');
-    if (!href) return;
-
-    if (
-      href.startsWith('http') ||
-      href.startsWith('//') ||
-      href.endsWith('.html') ||
-      href === '/' ||
-      href.startsWith('#')
-    ) {
-      return;
-    }
-  });
-
   const grid = document.getElementById('articleGrid');
-  const pillarArea = document.getElementById('pillarArea');
+  const searchInput = document.getElementById('globalSearchInput');
+  const searchBtn = document.getElementById('globalSearchBtn');
+  const seriesTabsContainer = document.getElementById('seriesTabs');
+  const filterStatusText = document.getElementById('filterStatusText');
 
   if (!grid) return;
 
-  const currentCategoryKey = grid.dataset.category; // 예: "study", "sop", "biz", "all" 등
+  const initialGridHtml = grid.innerHTML;
+  const currentCategoryKey = (grid.dataset.category || 'all').trim();
   const targetKoreanCategory = REVERSE_CATEGORY_MAP[currentCategoryKey] || null;
 
-  try {
-    const listUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/posts?ref=${GITHUB_BRANCH}`;
-    const res = await fetch(listUrl);
-    
-    if (!res.ok) throw new Error("포스트 목록을 불러올 수 없습니다.");
-    const files = await res.json();
+  let allArticles = [];
+  let activeSeries = 'all';
+  let searchQuery = '';
 
-    const mdFiles = files.filter(file => file.name.endsWith('.md'));
+  function matchesCategory(article) {
+    if (!currentCategoryKey || currentCategoryKey === 'all') return true;
+    const itemKey = String(article.categoryKey || '').trim();
+    const itemCat = String(article.category || '').trim();
+    return (
+      itemKey === currentCategoryKey ||
+      itemCat === targetKoreanCategory ||
+      itemCat === currentCategoryKey
+    );
+  }
 
-    if (mdFiles.length === 0) {
-      grid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">등록된 기사가 없습니다.</p>';
-      if (pillarArea) pillarArea.innerHTML = '';
+  function renderFilteredGrid() {
+    const query = searchQuery.trim().toLowerCase();
+    const isFiltering = Boolean(query) || (activeSeries && activeSeries !== 'all');
+
+    // 필터나 검색어가 없을 때는 build.js가 생성한 정적 HTML을 그대로 유지
+    if (!isFiltering) {
+      grid.innerHTML = initialGridHtml;
+      if (filterStatusText) {
+        const baseCount = allArticles.filter(matchesCategory).length;
+        filterStatusText.textContent = `총 ${baseCount}개의 아카이브 리포트`;
+      }
       return;
     }
 
-    const now = new Date();
+    const filtered = allArticles.filter(article => {
+      if (!matchesCategory(article)) return false;
 
-    const articlePromises = mdFiles.map(async (file) => {
-      const rawRes = await fetch(file.download_url);
-      const text = await rawRes.text();
-      const parts = text.split(/^---$/m);
+      const articleSeries = String(article.series || '').trim();
+      const matchSeries = (activeSeries === 'all') || (articleSeries === activeSeries);
+      const matchQuery = !query || [
+        article.title,
+        article.summary,
+        article.category,
+        article.series
+      ].some(field => field && String(field).toLowerCase().includes(query));
 
-      let metadata = {};
-      if (parts.length >= 3) {
-        metadata = jsyaml.load(parts[1]) || {};
-      }
-
-      let slug = metadata.slug;
-      if (!slug) {
-        slug = file.name.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-      }
-
-      const categoryName = String(metadata.category || '기타').trim();
-      const catKey = metadata.categoryKey || CATEGORY_MAP[categoryName] || '';
-
-      return {
-        slug: String(slug).trim(),
-        title: metadata.title || slug,
-        category: categoryName,
-        categoryKey: catKey,
-        date: metadata.date ? String(metadata.date).substring(0, 10) : '',
-        rawDate: metadata.date ? new Date(metadata.date) : new Date(0),
-        summary: metadata.excerpt || metadata.summary || metadata.description || '',
-        thumbnail: metadata.thumbnail || 'https://picsum.photos/600/380',
-        isPillar: metadata.is_pillar === true
-      };
+      return matchSeries && matchQuery;
     });
 
-    const articles = await Promise.all(articlePromises);
-    const publishedArticles = articles.filter(item => item.rawDate <= now);
-    publishedArticles.sort((a, b) => b.rawDate - a.rawDate);
+    if (filterStatusText) {
+      filterStatusText.textContent = `검색/필터 결과 ${filtered.length}개 리포트`;
+    }
 
-    // 📌 카테고리 필터링 정밀 교정 (키값, 한글명, 대소문자 무관 비교)
-    const filteredArticles = (currentCategoryKey && currentCategoryKey !== 'all')
-      ? publishedArticles.filter(item => {
-          const itemCat = String(item.category).trim();
-          const itemKey = String(item.categoryKey).trim();
-          return (
-            itemKey === currentCategoryKey || 
-            itemCat === targetKoreanCategory ||
-            itemCat === currentCategoryKey
-          );
-        })
-      : publishedArticles;
-
-    if (filteredArticles.length === 0) {
-      grid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">등록된 기사가 곧 업데이트될 예정입니다.</p>';
-      if (pillarArea) pillarArea.innerHTML = '';
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+          <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px;">조건에 일치하는 리포트가 없습니다.</p>
+          <p style="font-size: 0.92rem;">다른 검색어를 입력하거나 '전체 보기' 탭을 선택해 주세요.</p>
+        </div>
+      `;
       return;
     }
 
-    const pillarArticle = filteredArticles.find(item => item.isPillar === true);
-    const regularArticles = filteredArticles.filter(item => item !== pillarArticle);
+    grid.innerHTML = filtered.map(article => {
+      const cleanTitleRaw = String(article.title || article.slug || '').replace(
+        /^\[(?:기획\s*연재|연재|시리즈)\]\s*/,
+        ''
+      );
+      const safeTitle = escapeText(cleanTitleRaw);
+      const safeCategory = escapeText(article.category || '기타');
+      const safeSummary = escapeText(article.summary || '');
+      const safeDate = escapeText(article.dateStr || article.date || '');
+      const safeThumb = escapeText(article.thumbnail || '/images/logo.png');
+      const safeUrl = `/${encodeURIComponent(article.slug)}`;
+      const seriesTag = article.series
+        ? `<span class="card-series-tag">📁 ${escapeText(article.series)}</span>`
+        : '';
 
-    if (pillarArticle && pillarArea) {
-      pillarArea.innerHTML = `
-        <article class="info-card pillar-card" style="margin-bottom: 32px;">
+      return `
+        <article class="info-card">
           <div class="card-image">
-            <span class="badge" style="background-color: var(--accent);">EXPERT INSIGHT</span>
-            <img src="${pillarArticle.thumbnail}" alt="${pillarArticle.title}" loading="lazy">
+            <span class="badge badge-green">${safeCategory}</span>
+            <img src="${safeThumb}" alt="${safeTitle}" loading="lazy">
           </div>
           <div class="card-body">
-            <h2 class="card-title" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">
-              <a href="/${pillarArticle.slug}">${pillarArticle.title}</a>
-            </h2>
-            <p class="card-text" style="color: rgba(255,255,255,0.9);">${pillarArticle.summary}</p>
-            <div class="card-meta" style="border-top-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8);">
-              <span>${pillarArticle.date}</span>
-              <a href="/${pillarArticle.slug}" class="read-more" style="color: #ffffff; font-weight: 700;">전체 가이드 읽기 &rarr;</a>
+            ${seriesTag}
+            <h3 class="card-title">
+              <a href="${safeUrl}">${safeTitle}</a>
+            </h3>
+            <p class="card-text">${safeSummary}</p>
+            <div class="card-meta">
+              <span>${safeDate}</span>
+              <a href="${safeUrl}" class="read-more">자세히 보기 &rarr;</a>
             </div>
           </div>
         </article>
       `;
-    } else if (pillarArea) {
-      pillarArea.innerHTML = '';
+    }).join('');
+  }
+
+  function initSeriesTabs(articles) {
+    if (!seriesTabsContainer) return;
+
+    const baseArticles = articles.filter(matchesCategory);
+    const seriesSet = new Set();
+    baseArticles.forEach(a => {
+      const s = String(a.series || '').trim();
+      if (s) seriesSet.add(s);
+    });
+
+    const sectionEl = seriesTabsContainer.closest('.series-filter-section') || seriesTabsContainer.parentElement;
+    if (seriesSet.size === 0) {
+      if (sectionEl) sectionEl.style.display = 'none';
+      return;
+    }
+    if (sectionEl) sectionEl.style.display = '';
+
+    const tabsHtml = [
+      `<button type="button" class="series-tab active" data-series="all">전체 보기 (${baseArticles.length})</button>`,
+      ...Array.from(seriesSet).map(seriesName => {
+        const count = baseArticles.filter(a => String(a.series || '').trim() === seriesName).length;
+        return `<button type="button" class="series-tab" data-series="${escapeText(seriesName)}">${escapeText(seriesName)} (${count})</button>`;
+      })
+    ].join('');
+
+    seriesTabsContainer.innerHTML = tabsHtml;
+
+    seriesTabsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.series-tab');
+      if (!btn) return;
+
+      seriesTabsContainer.querySelectorAll('.series-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSeries = btn.dataset.series || 'all';
+      renderFilteredGrid();
+    });
+  }
+
+  try {
+    const res = await fetch('/posts-data.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('posts-data.json 로드 실패');
+    allArticles = await res.json();
+
+    initSeriesTabs(allArticles);
+    renderFilteredGrid();
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderFilteredGrid();
+      });
     }
 
-    grid.innerHTML = regularArticles.map(article => `
-      <article class="info-card">
-        <div class="card-image">
-          <span class="badge badge-green">${article.category}</span>
-          <img src="${article.thumbnail}" alt="${article.title}" loading="lazy">
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">
-            <a href="/${article.slug}">${article.title}</a>
-          </h3>
-          <p class="card-text">${article.summary}</p>
-          <div class="card-meta">
-            <span>${article.date}</span>
-            <a href="/${article.slug}" class="read-more">자세히 보기 &rarr;</a>
-          </div>
-        </div>
-      </article>
-    `).join('');
-
+    if (searchBtn && searchInput) {
+      searchBtn.addEventListener('click', () => {
+        searchQuery = searchInput.value;
+        renderFilteredGrid();
+      });
+    }
   } catch (err) {
-    console.error("CMS 데이터 로딩 실패:", err);
-    grid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중 오류가 발생했습니다.</p>';
+    console.error('아카이브 데이터 로딩 오류:', err);
   }
 });
