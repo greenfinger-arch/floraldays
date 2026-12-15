@@ -70,6 +70,15 @@
         <li><a href="/biz.html">식물 창업·리뉴얼</a></li>
       </ul>
     </nav>
+    <div class="header-search">
+      <input type="search" id="globalSearchInput" placeholder="식물명, 병해충, 자격증 검색..." aria-label="기사 검색">
+      <button type="button" id="globalSearchBtn" aria-label="검색 실행">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -99,6 +108,16 @@
         <h2>최신 식물·아카이브 리포트</h2>
       </div>
 
+      <section class="series-filter-section" aria-label="기획 연재 시리즈 모아보기">
+        <div class="series-filter-header">
+          <span class="series-label">📚 기획 연재 아카이브</span>
+          <span id="filterStatusText" class="filter-status">전체 리포트 표시 중</span>
+        </div>
+        <div id="seriesTabs" class="series-tabs">
+          <button type="button" class="series-tab active" data-series="all">전체 보기</button>
+        </div>
+      </section>
+
       <div class="card-grid" id="articleGrid" data-category="all">
         <p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중입니다...</p>
       </div>
@@ -117,7 +136,6 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
