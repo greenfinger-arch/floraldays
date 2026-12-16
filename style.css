@@ -931,27 +931,29 @@ img {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 12px;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  align-items: center;
+  gap: 20px;
 }
 
 .footer-links a {
   color: #E2ECE6;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.4;
-  transition: color 0.15s ease;
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .footer-links a:hover {
   color: #FFFFFF;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-bottom-color: rgba(255, 255, 255, 0.75);
 }
 
 .pagination-controls {
@@ -966,15 +968,15 @@ img {
 }
 
 .page-btn {
-  min-width: 42px;
-  height: 42px;
-  padding: 0 12px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
   background-color: #FFFFFF;
   color: var(--text-main);
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -985,6 +987,7 @@ img {
 
 .page-btn:hover:not(:disabled) {
   border-color: var(--primary);
+  background-color: #F0F4EF;
   color: var(--primary);
 }
 
@@ -992,17 +995,19 @@ img {
   background-color: var(--primary);
   border-color: var(--primary);
   color: #FFFFFF;
+  font-weight: 700;
 }
 
 .page-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .page-ellipsis {
   color: var(--text-muted);
-  font-size: 0.92rem;
-  padding: 0 4px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  padding: 0 6px;
 }
 
 @media (max-width: 768px) {
@@ -1024,6 +1029,6 @@ img {
     min-width: 40px;
     height: 40px;
     padding: 0 10px;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
   }
 }
