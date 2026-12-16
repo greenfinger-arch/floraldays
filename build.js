@@ -25,6 +25,13 @@ const CATEGORY_PAGES = [
   'biz.html'
 ];
 
+const POLICY_PAGES = [
+  'about.html',
+  'contact.html',
+  'privacy.html',
+  'terms.html'
+];
+
 marked.setOptions({ gfm: true, breaks: true });
 
 function parseFrontmatter(raw) {
@@ -291,7 +298,8 @@ function buildArticlePage(templateHtml, article) {
 function buildSitemap(publishedArticles) {
   const staticUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
-    ...CATEGORY_PAGES.map(page => ({ loc: `${SITE_URL}/${page}`, priority: '0.8' }))
+    ...CATEGORY_PAGES.map(page => ({ loc: `${SITE_URL}/${page}`, priority: '0.8' })),
+    ...POLICY_PAGES.map(page => ({ loc: `${SITE_URL}/${page}`, priority: '0.5' }))
   ];
 
   const postUrls = publishedArticles.map(a => ({
@@ -328,7 +336,9 @@ function run() {
       const rawDate = parsePublishDate(meta.date);
       const slug = String(
         meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/i, '')
-      ).trim();
+      ).trim().replace(/^\/+|\/+$/g, '');
+      if (!slug || slug.includes('..')) return null;
+
       const title = String(meta.title || slug).trim();
       const category = String(meta.category || '기타').trim();
       const categoryKey = String(meta.categoryKey || CATEGORY_MAP[category] || '').trim();
