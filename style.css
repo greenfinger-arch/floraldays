@@ -614,12 +614,19 @@ img {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 24px;
 }
 
 .footer-info strong {
+  display: block;
   color: #FFFFFF;
   font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.footer-copy {
+  font-size: 0.85rem;
+  color: #9FB3A8;
 }
 
 @media (max-width: 768px) {
@@ -914,5 +921,109 @@ img {
   .series-nav-card.next-card {
     text-align: left;
     align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   9. 푸터 정책 메뉴 & 모바일 친화형 페이지네이션
+   ========================================================================== */
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.footer-links a {
+  color: #E2ECE6;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.page-btn {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.page-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  padding: 0 4px;
+}
+
+@media (max-width: 768px) {
+  .footer-right {
+    align-items: center;
+  }
+
+  .footer-links {
+    justify-content: center;
+    gap: 10px 16px;
+  }
+
+  .pagination-controls {
+    gap: 6px;
+    margin-top: 32px;
+  }
+
+  .page-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.88rem;
   }
 }
