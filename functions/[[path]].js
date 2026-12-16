@@ -11,7 +11,7 @@ export async function onRequest(context) {
   // 2. 확장자가 있는 정적 파일(.html, .css, .js, .png 등)은 파일 그대로 읽기
   const hasExtension = /\.[a-zA-Z0-9]+$/.test(pathname);
 
-  // 3. 플로럴데이즈 카테고리 및 고정 페이지 경로 목록
+  // 3. 플로럴데이즈 카테고리, 정책 및 고정 페이지 경로 목록
   const staticPaths = [
     '/',
     '/study', '/study.html',
@@ -20,6 +20,10 @@ export async function onRequest(context) {
     '/homecare', '/homecare.html',
     '/ecostory', '/ecostory.html',
     '/biz', '/biz.html',
+    '/about', '/about.html',
+    '/contact', '/contact.html',
+    '/privacy', '/privacy.html',
+    '/terms', '/terms.html',
     '/index.html',
     '/article.html',
     '/404.html'
