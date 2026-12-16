@@ -665,6 +665,7 @@ img {
     flex-direction: column;
     text-align: center;
   }
+ }
 
    /* ==========================================================================
    7. 상단 검색창 & 시리즈 모아보기 UI
@@ -817,5 +818,5 @@ img {
     padding: 16px;
     margin-bottom: 24px;
   }
-}
+
 }
