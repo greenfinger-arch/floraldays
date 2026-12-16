@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>식물 트렌드 & 스마트 가드닝 - 플로럴데이즈 (Floraldays)</title>
   <meta name="description" content="최신 원예 산업 동향, 희귀식물 및 플랜테리어 트렌드, 스마트팜 및 스마트 가드닝 기술 리포트 아카이브.">
+  <link rel="canonical" href="https://floraldays.com/trend.html">
   <link rel="stylesheet" href="/style.css">
 
   <!-- 📌 파비콘 및 모바일 아이콘 -->
@@ -54,15 +55,15 @@
     <button class="mobile-menu-toggle" id="menuToggle" aria-label="메뉴 열기">
       <span></span><span></span><span></span>
     </button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="주요 카테고리">
       <ul>
         <li><a href="/">전체보기</a></li>
-        <li><a href="/study.html" >나무의사·자격증</a></li>
+        <li><a href="/study.html">나무의사·자격증</a></li>
         <li><a href="/sop.html">수목진료 SOP</a></li>
         <li><a href="/trend.html" class="active">식물 트렌드</a></li>
-        <li><a href="/homecare.html">홈가드닝 클리닉</a></li>
+        <li><a href="/homecare.html">홈가드닝</a></li>
         <li><a href="/ecostory.html">도시숲·생태</a></li>
-        <li><a href="/biz.html">식물 창업·리뉴얼</a></li>
+        <li><a href="/biz.html">식물 창업</a></li>
       </ul>
     </nav>
     <div class="header-search">
@@ -77,49 +78,69 @@
   </div>
 </header>
 
-  <main class="main-content container">
-    <section class="category-header">
-      <h1 class="page-title">식물 트렌드 & 스마트 가드닝</h1>
-      <p class="page-subtitle">최신 원예 산업 동향, 희귀식물·플랜테리어 트렌드 및 스마트팜·홈가드닝 테크 리포트</p>
-    </section>
+<main class="main-content container">
+  <section class="category-header">
+    <h1 class="page-title">식물 트렌드 & 스마트 가드닝</h1>
+    <p class="page-subtitle">최신 원예 산업 동향, 희귀식물·플랜테리어 트렌드 및 스마트팜·홈가드닝 테크 리포트</p>
+  </section>
 
-    <!-- 📌 필라(Pillar) 기둥 기사 영역 -->
-    <div id="pillarArea" class="pillar-container"></div>
+  <!-- 📌 필라(Pillar) 기둥 기사 영역 -->
+  <div id="pillarArea" class="pillar-container"></div>
 
-    <!-- 📌 기획 연재 시리즈 로드맵 박스 (필요시 주석 해제 후 링크 연동) -->
-    <!--
-    <section class="series-roadmap-section" style="margin-bottom: 40px;">
-      <div class="series-roadmap-box">
-        <h3>[기획 연재] 미래 가드닝 테크 & 스마트 원예 마스터 가이드</h3>
-        <p>최첨단 스마트팜 기술과 실내 홈가드닝 자동화 시스템을 접목한 트렌드 분석 리포트입니다.</p>
-        <ul class="series-list">
-          <li><a href="/sample-trend-guide">1편: 사물인터넷(IoT) 기반 홈 스마트팜 구축과 자동 관수 시스템 설계</a></li>
-        </ul>
-      </div>
-    </section>
-    -->
+  <!-- 📌 기획 연재 시리즈 로드맵 박스 (필요시 주석 해제 후 링크 연동) -->
+  <!--
+  <section class="series-roadmap-section" style="margin-bottom: 40px;">
+    <div class="series-roadmap-box">
+      <h3>[기획 연재] 미래 가드닝 테크 & 스마트 원예 마스터 가이드</h3>
+      <p>최첨단 스마트팜 기술과 실내 홈가드닝 자동화 시스템을 접목한 트렌드 분석 리포트입니다.</p>
+      <ul class="series-list">
+        <li><a href="/sample-trend-guide">1편: 사물인터넷(IoT) 기반 홈 스마트팜 구축과 자동 관수 시스템 설계</a></li>
+      </ul>
+    </div>
+  </section>
+  -->
 
-    <section class="latest-articles">
+  <section class="latest-articles">
+    <div class="section-header">
       <h2 class="section-subtitle">트렌드 심층 아카이브</h2>
-      <div class="card-grid" id="articleGrid" data-category="trend">
-        <p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중입니다...</p>
-      </div>
-    </section>
-  </main>
+    </div>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-info">
-        <strong>플로럴데이즈 (Floraldays)</strong>
-        <p>식물·수목 전문 지식 아카이브 및 최신 가드닝·생태 트렌드 매거진입니다.</p>
+    <div class="series-filter-section" aria-label="카테고리 내 시리즈 모아보기">
+      <div class="series-filter-header">
+        <span class="series-label">기획 연재 아카이브</span>
+        <span id="filterStatusText" class="filter-status">전체 리포트 표시 중</span>
       </div>
-      <div class="footer-copy">
-        <p>&copy; 2026 Floraldays. All rights reserved.</p>
+      <div id="seriesTabs" class="series-tabs">
+        <button type="button" class="series-tab active" data-series="all">전체 보기</button>
       </div>
     </div>
-  </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
-  <script src="/js/app.js"></script>
+    <div class="card-grid" id="articleGrid" data-category="trend">
+      <p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중입니다...</p>
+    </div>
+
+    <nav class="pagination-controls" id="paginationControls" aria-label="기사 목록 페이지 이동"></nav>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-info">
+      <strong>플로럴데이즈 (Floraldays)</strong>
+      <p>식물·수목 전문 지식 아카이브 및 최신 가드닝·생태 트렌드 매거진입니다.</p>
+    </div>
+    <div class="footer-right">
+      <nav class="footer-links" aria-label="사이트 안내 및 정책">
+        <a href="/about.html">사이트 소개</a>
+        <a href="/contact.html">문의하기</a>
+        <a href="/privacy.html">개인정보처리방침</a>
+        <a href="/terms.html">이용약관</a>
+      </nav>
+      <p class="footer-copy">&copy; 2026 Floraldays. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
 </body>
 </html>
