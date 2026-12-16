@@ -9,3 +9,6 @@ https://:project.pages.dev/*
 
 /style.css
   Cache-Control: public, max-age=604800
+
+/*.html
+  Content-Type: text/html; charset=utf-8
