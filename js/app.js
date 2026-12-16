@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     grid.innerHTML = filtered.map(article => {
       const cleanTitleRaw = String(article.title || article.slug || '').replace(
-        /^\[(?:기획\s*연재|연재|시리즈)\]\s*/,
+        /^\[(?:기획\s*연재|연재|시리즈)[^\]]*\]\s*/,
         ''
       );
       const safeTitle = escapeText(cleanTitleRaw);
