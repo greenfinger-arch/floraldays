@@ -70,7 +70,6 @@ img {
   box-shadow: 0 2px 4px rgba(45, 90, 39, 0.03);
 }
 
-/* 2번 섹션 내 .header-inner 및 .main-nav 부분 교체 */
 .header-inner {
   max-width: var(--max-width);
   height: var(--header-height);
@@ -91,6 +90,12 @@ img {
   font-size: 1.4rem;
   color: var(--primary);
   letter-spacing: -0.5px;
+}
+
+.logo-image {
+  height: 35px;
+  width: auto;
+  object-fit: contain;
 }
 
 .main-nav {
@@ -618,36 +623,6 @@ img {
 }
 
 @media (max-width: 768px) {
-  .mobile-menu-toggle {
-    display: flex;
-  }
-
-  .main-nav {
-    display: none;
-    width: 100%;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    background-color: #FFFFFF;
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
-  }
-
-  .main-nav.open {
-    display: block;
-  }
-
-  .main-nav ul {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .main-nav a {
-    display: block;
-    padding: 16px 24px;
-    border-top: 1px solid #F1F5F1;
-  }
-
   .hero-title {
     font-size: 1.8rem;
   }
@@ -678,7 +653,7 @@ img {
     flex-direction: column;
     text-align: center;
   }
- }
+}
 
 /* ==========================================================================
    7. 상단 검색창 & 시리즈 모아보기 UI
@@ -862,5 +837,82 @@ img {
   .series-filter-section {
     padding: 16px;
     margin-bottom: 24px;
+  }
+}
+
+/* ==========================================================================
+   8. 메인 추천 큐레이션 & 상세 페이지 시리즈 이전/다음 글
+   ========================================================================== */
+.featured-curation-section {
+  margin-bottom: 40px;
+}
+
+.featured-grid .info-card {
+  border-color: rgba(45, 90, 39, 0.28);
+  background-color: #FFFFFF;
+}
+
+.featured-badge {
+  display: inline-block;
+  background-color: #F0F4EF;
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-bottom: 6px;
+}
+
+.series-post-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-color);
+}
+
+.series-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.series-nav-card:hover {
+  border-color: var(--primary);
+  background-color: #FFFFFF;
+}
+
+.series-nav-card.next-card {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.series-nav-dir {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.series-nav-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .series-post-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .series-nav-card.next-card {
+    text-align: left;
+    align-items: flex-start;
   }
 }
