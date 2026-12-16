@@ -11,6 +11,8 @@ const FEATURED_SLUGS = [
   // 대표 필독서로 고정할 글의 slug를 여기에 추가하세요.
 ];
 
+const ITEMS_PER_PAGE = 9;
+
 function escapeText(str = '') {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -181,6 +183,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const grid = document.getElementById('articleGrid');
+  const paginationContainer = document.getElementById('paginationControls');
   const searchInput = document.getElementById('globalSearchInput');
   const searchBtn = document.getElementById('globalSearchBtn');
   const seriesTabsContainer = document.getElementById('seriesTabs');
@@ -196,6 +199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let allArticles = [];
   let activeSeries = 'all';
   let searchQuery = '';
+  let currentPage = 1;
 
   function matchesCategory(article) {
     if (!currentCategoryKey || currentCategoryKey === 'all') return true;
@@ -226,17 +230,61 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  function renderGrid() {
+  function buildPageNumbers(current, total) {
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    if (start > 2) pages.push('...');
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (end < total - 1) pages.push('...');
+    pages.push(total);
+    return pages;
+  }
+
+  function renderPagination(totalItems) {
+    if (!paginationContainer) return;
+    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+    if (totalPages <= 1) {
+      paginationContainer.innerHTML = '';
+      paginationContainer.style.display = 'none';
+      return;
+    }
+
+    paginationContainer.style.display = 'flex';
+    const pageItems = buildPageNumbers(currentPage, totalPages);
+
+    const prevBtn = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''} aria-label="이전 페이지">&lsaquo; 이전</button>`;
+    const nextBtn = `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''} aria-label="다음 페이지">다음 &rsaquo;</button>`;
+
+    const numberBtns = pageItems.map(item => {
+      if (item === '...') {
+        return `<span class="page-ellipsis">…</span>`;
+      }
+      const activeClass = item === currentPage ? ' active' : '';
+      return `<button type="button" class="page-btn${activeClass}" data-page="${item}" ${item === currentPage ? 'aria-current="page"' : ''}>${item}</button>`;
+    }).join('');
+
+    paginationContainer.innerHTML = prevBtn + numberBtns + nextBtn;
+  }
+
+  function renderGrid(scrollToTop = false) {
     if (!grid) return;
 
     const query = searchQuery.trim();
     const isFiltering = Boolean(query) || (activeSeries && activeSeries !== 'all');
     const filtered = getFilteredArticles();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
 
     if (filterStatusText) {
       filterStatusText.textContent = isFiltering
         ? `검색/필터 결과 ${filtered.length}개 리포트`
-        : `총 ${filtered.length}개의 아카이브 리포트`;
+        : `총 ${filtered.length}개의 아카이브 리포트 (${currentPage}/${totalPages} 페이지)`;
     }
 
     if (filtered.length === 0) {
@@ -246,10 +294,20 @@ document.addEventListener("DOMContentLoaded", async () => {
           <p style="font-size: 0.92rem;">다른 검색어를 입력하거나 '전체 보기' 탭을 선택해 주세요.</p>
         </div>
       `;
+      if (paginationContainer) paginationContainer.style.display = 'none';
       return;
     }
 
-    grid.innerHTML = filtered.map(article => renderCardHtml(article)).join('');
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const pageSlice = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+    grid.innerHTML = pageSlice.map(article => renderCardHtml(article)).join('');
+    renderPagination(filtered.length);
+
+    if (scrollToTop) {
+      const target = document.querySelector('.series-filter-section') || grid;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function initSeriesTabs(articles) {
@@ -288,6 +346,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         seriesTabsContainer.querySelectorAll('.series-tab').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         activeSeries = btn.dataset.series || 'all';
+        currentPage = 1;
         renderGrid();
       });
     }
@@ -295,11 +354,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function applySearchValue(value) {
     searchQuery = String(value || '');
+    currentPage = 1;
     if (grid) {
       renderGrid();
     } else if (searchQuery.trim()) {
       window.location.href = `/?q=${encodeURIComponent(searchQuery.trim())}`;
     }
+  }
+
+  if (paginationContainer) {
+    paginationContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.page-btn');
+      if (!btn || btn.disabled) return;
+      const nextPage = Number(btn.dataset.page);
+      if (!nextPage || nextPage === currentPage) return;
+      currentPage = nextPage;
+      renderGrid(true);
+    });
   }
 
   try {
