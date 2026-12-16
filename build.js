@@ -45,13 +45,18 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+function buildArticleUrl(slug) {
+  const raw = String(slug || '').trim().replace(/^\/+/, '');
+  if (!raw) return '/';
+  return '/' + raw.split('/').map(part => encodeURIComponent(part)).join('/');
+}
+
 function extractSeriesName(title = '') {
   const clean = String(title || '').trim();
   if (!clean) return '';
 
-  // 예: "[기획 연재] 식물 창업·전업 & 매장 리뉴얼 마스터 클래스 시즌 4. ①..."
   const match = clean.match(
-    /^\[(?:기획\s*연재|연재|시리즈)\]\s*(.+?)(?:\s+시즌\s*\d+|\s*\d+\s*(?:부|편|강|회|장)|\s*[.:]\s*[①-⑳]|\s*[-–—]\s*\d+\s*(?:부|편|회)|$)/
+    /^\[(?:기획\s*연재|연재|시리즈)[^\]]*\]\s*(.+?)(?:\s+시즌\s*\d+|\s*\d+\s*(?:부|편|강|회|장)|\s*[.:]\s*[①-⑳]|\s*[-–—]\s*\d+\s*(?:부|편|회)|$)/
   );
   return match && match[1] ? match[1].trim() : '';
 }
@@ -108,7 +113,7 @@ function renderPillarHtml(pillarArticle) {
   const title = escapeHtml(pillarArticle.title);
   const summary = escapeHtml(pillarArticle.summary);
   const dateStr = escapeHtml(pillarArticle.dateStr);
-  const url = `/${encodeURIComponent(pillarArticle.slug)}`;
+  const url = buildArticleUrl(pillarArticle.slug);
 
   return `
     <article class="info-card pillar-card" style="margin-bottom: 32px;">
@@ -137,14 +142,16 @@ function renderCardsHtml(articles) {
 
   return articles.map(article => {
     const thumb = escapeHtml(normalizeThumbnail(article.thumbnail));
-    const cleanTitle = escapeHtml(article.title.replace(/^\[(?:기획\s*연재|연재|시리즈)\]\s*/, ''));
+    const cleanTitle = escapeHtml(
+      article.title.replace(/^\[(?:기획\s*연재|연재|시리즈)[^\]]*\]\s*/, '')
+    );
     const seriesTag = article.series
-      ? `<span class="card-series-tag">📁 ${escapeHtml(article.series)}</span>`
+      ? `<span class="card-series-tag">${escapeHtml(article.series)}</span>`
       : '';
     const category = escapeHtml(article.category);
     const summary = escapeHtml(article.summary);
     const dateStr = escapeHtml(article.dateStr);
-    const url = `/${encodeURIComponent(article.slug)}`;
+    const url = buildArticleUrl(article.slug);
 
     return `
       <article class="info-card">
@@ -169,13 +176,36 @@ function renderCardsHtml(articles) {
 }
 
 function injectIntoSlot(htmlContent, id, innerHtml) {
-  const pattern = new RegExp(`(<[^>]+id=["']${id}["'][^>]*>)[\\s\\S]*?(</[a-zA-Z0-9]+>)`);
-  if (!pattern.test(htmlContent)) return htmlContent;
-  return htmlContent.replace(pattern, `$1\n${innerHtml}\n$2`);
+  const openTagRegex = new RegExp(`<([a-zA-Z0-9]+)\\b[^>]*\\bid=["']${id}["'][^>]*>`, 'i');
+  const openMatch = openTagRegex.exec(htmlContent);
+  if (!openMatch) return htmlContent;
+
+  const tagName = openMatch[1];
+  const contentStart = openMatch.index + openMatch[0].length;
+  const tagScanner = new RegExp(`<(\\/)?${tagName}\\b[^>]*>`, 'gi');
+  tagScanner.lastIndex = contentStart;
+
+  let depth = 1;
+  let match;
+  while ((match = tagScanner.exec(htmlContent)) !== null) {
+    if (match[1]) {
+      depth -= 1;
+      if (depth === 0) {
+        return (
+          htmlContent.slice(0, contentStart) +
+          `\n${innerHtml}\n` +
+          htmlContent.slice(match.index)
+        );
+      }
+    } else if (!match[0].endsWith('/>')) {
+      depth += 1;
+    }
+  }
+  return htmlContent;
 }
 
 function buildArticlePage(templateHtml, article) {
-  const canonicalUrl = `${SITE_URL}/${article.slug}`;
+  const canonicalUrl = `${SITE_URL}${buildArticleUrl(article.slug)}`;
   const fullTitle = `${article.title} - 플로럴데이즈 (Floraldays)`;
   const description = article.summary || article.title;
   const ogImage = normalizeThumbnail(article.thumbnail);
@@ -190,20 +220,22 @@ function buildArticlePage(templateHtml, article) {
 
   const readingTime = calculateReadingTime(article.body);
   const articleMainHtml = `
-    <article class="article-header">
-      <span class="article-category">${escapeHtml(categoryName)}</span>
-      <h1 class="article-title">${escapeHtml(article.title)}</h1>
-      <div class="article-meta-info">
-        <span>발행일: ${escapeHtml(article.dateStr)}</span>
-        <span>•</span>
-        <span>플로럴데이즈 편집국</span>
-        <span>•</span>
-        <span>소요 시간 약 ${readingTime}분</span>
+    <div data-slug="${escapeHtml(article.slug)}">
+      <article class="article-header">
+        <span class="article-category">${escapeHtml(categoryName)}</span>
+        <h1 class="article-title">${escapeHtml(article.title)}</h1>
+        <div class="article-meta-info">
+          <span>발행일: ${escapeHtml(article.dateStr)}</span>
+          <span>•</span>
+          <span>플로럴데이즈 편집국</span>
+          <span>•</span>
+          <span>소요 시간 약 ${readingTime}분</span>
+        </div>
+      </article>
+      ${article.thumbnail ? `<img src="${escapeHtml(normalizeThumbnail(article.thumbnail))}" class="article-thumb" alt="${escapeHtml(article.title)}">` : ''}
+      <div class="article-body">
+        ${htmlBody}
       </div>
-    </article>
-    ${article.thumbnail ? `<img src="${escapeHtml(normalizeThumbnail(article.thumbnail))}" class="article-thumb" alt="${escapeHtml(article.title)}">` : ''}
-    <div class="article-body">
-      ${htmlBody}
     </div>
   `.trim();
 
@@ -263,7 +295,7 @@ function buildSitemap(publishedArticles) {
   ];
 
   const postUrls = publishedArticles.map(a => ({
-    loc: `${SITE_URL}/${a.slug}`,
+    loc: `${SITE_URL}${buildArticleUrl(a.slug)}`,
     lastmod: a.dateStr || new Date().toISOString().slice(0, 10),
     priority: '0.7'
   }));
@@ -312,6 +344,7 @@ function run() {
         summary: String(meta.excerpt || meta.summary || meta.description || '').trim(),
         thumbnail: String(meta.thumbnail || '').trim(),
         isPillar: meta.is_pillar === true,
+        featured: meta.featured === true || meta.recommended === true,
         rawDate,
         dateStr: formatDateStr(meta.date, rawDate),
         body
@@ -320,7 +353,6 @@ function run() {
     .filter(item => item && item.rawDate <= now)
     .sort((a, b) => b.rawDate - a.rawDate);
 
-  // 1. index.html 및 카테고리 페이지 갱신
   const listPages = ['index.html', ...CATEGORY_PAGES];
   for (const pageName of listPages) {
     const pagePath = path.join(ROOT_DIR, pageName);
@@ -342,7 +374,6 @@ function run() {
     fs.writeFileSync(pagePath, html, 'utf8');
   }
 
-  // 2. 개별 글 정적 HTML 생성 (예: /sop-season1-.../index.html)
   const templatePath = path.join(ROOT_DIR, 'article.html');
   if (fs.existsSync(templatePath)) {
     const templateHtml = fs.readFileSync(templatePath, 'utf8');
@@ -353,7 +384,6 @@ function run() {
     }
   }
 
-  // 3. 클라이언트 빠른 검색 및 시리즈 필터링용 경량 JSON 생성 (본문 제외)
   const lightIndex = published.map(({ body, file, rawDate, ...rest }) => rest);
   fs.writeFileSync(
     path.join(ROOT_DIR, 'posts-data.json'),
@@ -361,7 +391,6 @@ function run() {
     'utf8'
   );
 
-  // 4. sitemap.xml 생성
   fs.writeFileSync(path.join(ROOT_DIR, 'sitemap.xml'), buildSitemap(published), 'utf8');
   console.log(`빌드 완료: 발행 글 ${published.length}개 처리, posts-data.json 및 sitemap.xml 갱신됨.`);
 }
