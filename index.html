@@ -6,7 +6,7 @@
   <!-- 📌 네이버 SEO 최적화: 사이트 제목 40자 이내 준수 -->
   <title>플로럴데이즈 (Floraldays) - 식물·수목 아카이브</title>
   <meta name="description" content="나무의사 및 국가자격증 스터디, 수목진료 SOP, 스마트 가드닝, 홈가드닝 클리닉, 도시숲 생태 인문학 정보를 한눈에 확인하세요.">
-  
+
   <!-- 📌 SNS 및 네이버 공유 최적화 Open Graph (OG) 태그 추가 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="플로럴데이즈 (Floraldays)">
@@ -59,7 +59,7 @@
     <button class="mobile-menu-toggle" id="menuToggle" aria-label="메뉴 열기">
       <span></span><span></span><span></span>
     </button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="주요 카테고리">
       <ul>
         <li><a href="/" class="active">전체보기</a></li>
         <li><a href="/study.html">나무의사·자격증</a></li>
@@ -82,60 +82,68 @@
   </div>
 </header>
 
-  <main class="main-content">
-    <section class="hero-banner">
-      <div class="container">
-        <span class="hero-subtitle">BOTANICAL EXPERT ARCHIVE & MAGAZINE</span>
-        <h1 class="hero-title">초보 가드너부터 나무의사까지,<br>깊이 있는 식물 지식과 실전 가드닝의 모든 것</h1>
-        <p class="hero-desc">엄격한 수목진료 SOP와 국가자격증 스터디 아카이브, 그리고 일상에 초록의 위로를 더하는 스마트 가드닝과 반려식물 클리닉 리포트를 전합니다.</p>
-        
-        <div class="quick-category">
-          <a href="/study.html" class="cat-btn">나무의사·자격증</a>
-          <a href="/sop.html" class="cat-btn">수목진료 SOP</a>
-          <a href="/trend.html" class="cat-btn">식물 트렌드</a>
-          <a href="/homecare.html" class="cat-btn">홈가드닝 클리닉</a>
-          <a href="/ecostory.html" class="cat-btn">도시숲·생태</a>
-          <a href="/biz.html" class="cat-btn">식물 창업·리뉴얼</a>
-        </div>
-      </div>
-    </section>
+<main class="main-content">
+  <section class="hero-banner">
+    <div class="container">
+      <span class="hero-subtitle">BOTANICAL EXPERT ARCHIVE & MAGAZINE</span>
+      <h1 class="hero-title">초보 가드너부터 나무의사까지,<br>깊이 있는 식물 지식과 실전 가드닝의 모든 것</h1>
+      <p class="hero-desc">엄격한 수목진료 SOP와 국가자격증 스터디 아카이브, 그리고 일상에 초록의 위로를 더하는 스마트 가드닝과 반려식물 클리닉 리포트를 전합니다.</p>
 
-    <!-- 📌 기둥 기사(Pillar Content) 영역 -->
-    <div class="container" id="pillarArea"></div>
-
-    <section class="cards-section container">
-      <div class="section-header">
-        <h2>최신 식물·아카이브 리포트</h2>
-      </div>
-
-      <section class="series-filter-section" aria-label="기획 연재 시리즈 모아보기">
-        <div class="series-filter-header">
-          <span class="series-label">📚 기획 연재 아카이브</span>
-          <span id="filterStatusText" class="filter-status">전체 리포트 표시 중</span>
-        </div>
-        <div id="seriesTabs" class="series-tabs">
-          <button type="button" class="series-tab active" data-series="all">전체 보기</button>
-        </div>
-      </section>
-
-      <div class="card-grid" id="articleGrid" data-category="all">
-        <p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중입니다...</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-info">
-        <strong>플로럴데이즈 (Floraldays)</strong>
-        <p>식물·수목 전문 지식 아카이브 및 최신 가드닝·생태 트렌드 매거진입니다.</p>
-      </div>
-      <div class="footer-copy">
-        <p>&copy; 2026 Floraldays. All rights reserved.</p>
+      <div class="quick-category">
+        <a href="/study.html" class="cat-btn">나무의사·자격증</a>
+        <a href="/sop.html" class="cat-btn">수목진료 SOP</a>
+        <a href="/trend.html" class="cat-btn">식물 트렌드</a>
+        <a href="/homecare.html" class="cat-btn">홈가드닝 클리닉</a>
+        <a href="/ecostory.html" class="cat-btn">도시숲·생태</a>
+        <a href="/biz.html" class="cat-btn">식물 창업·리뉴얼</a>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <script src="/js/app.js"></script>
+  <!-- 📌 기둥 기사(Pillar Content) 영역 -->
+  <div class="container" id="pillarArea"></div>
+
+  <!-- 📌 대표 필독(추천 큐레이션) 영역 -->
+  <section class="featured-curation-section container" id="featuredCurationSection" style="display: none;">
+    <div class="section-header">
+      <h2>먼저 읽는 대표 필독 리포트</h2>
+    </div>
+    <div class="card-grid featured-grid" id="featuredGrid"></div>
+  </section>
+
+  <section class="cards-section container">
+    <div class="section-header">
+      <h2>최신 식물·아카이브 리포트</h2>
+    </div>
+
+    <div class="series-filter-section" aria-label="기획 연재 시리즈 모아보기">
+      <div class="series-filter-header">
+        <span class="series-label">기획 연재 아카이브</span>
+        <span id="filterStatusText" class="filter-status">전체 리포트 표시 중</span>
+      </div>
+      <div id="seriesTabs" class="series-tabs">
+        <button type="button" class="series-tab active" data-series="all">전체 보기</button>
+      </div>
+    </div>
+
+    <div class="card-grid" id="articleGrid" data-category="all">
+      <p style="grid-column: 1 / -1; color: var(--text-muted); padding: 40px 0; text-align: center;">기사를 불러오는 중입니다...</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-info">
+      <strong>플로럴데이즈 (Floraldays)</strong>
+      <p>식물·수목 전문 지식 아카이브 및 최신 가드닝·생태 트렌드 매거진입니다.</p>
+    </div>
+    <div class="footer-copy">
+      <p>&copy; 2026 Floraldays. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
 </body>
 </html>
