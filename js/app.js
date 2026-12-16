@@ -7,12 +7,170 @@ const REVERSE_CATEGORY_MAP = {
   "biz": "식물 창업·전업 & 매장 리뉴얼"
 };
 
+const FEATURED_SLUGS = [
+  // 대표 필독서로 고정할 글의 slug를 여기에 추가하세요.
+];
+
 function escapeText(str = '') {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function cleanArticleTitle(article) {
+  return String(article.title || article.slug || '').replace(
+    /^\[(?:기획\s*연재|연재|시리즈)[^\]]*\]\s*/,
+    ''
+  );
+}
+
+function buildArticleUrl(slug) {
+  const raw = String(slug || '').trim().replace(/^\/+/, '');
+  if (!raw) return '/';
+  return '/' + raw.split('/').map(part => encodeURIComponent(part)).join('/');
+}
+
+function getCurrentSlug() {
+  const detailEl = document.querySelector('[data-slug]');
+  if (detailEl && detailEl.dataset.slug) {
+    return decodeURIComponent(detailEl.dataset.slug).trim().replace(/^\/+|\/+$/g, '');
+  }
+  const params = new URLSearchParams(window.location.search);
+  const querySlug = params.get('slug');
+  if (querySlug) {
+    return decodeURIComponent(querySlug).trim().replace(/^\/+|\/+$/g, '');
+  }
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  if (!path || path.endsWith('.html')) return '';
+  return decodeURIComponent(path).trim();
+}
+
+function renderCardHtml(article, options = {}) {
+  const { badgeLabel = '', isFeatured = false } = options;
+  const safeTitle = escapeText(cleanArticleTitle(article));
+  const safeCategory = escapeText(article.category || '기타');
+  const safeSummary = escapeText(article.summary || '');
+  const safeDate = escapeText(article.dateStr || article.date || '');
+  const safeThumb = escapeText(article.thumbnail || '/images/logo.png');
+  const safeUrl = buildArticleUrl(article.slug);
+  const seriesTag = article.series
+    ? `<span class="card-series-tag">${escapeText(article.series)}</span>`
+    : '';
+  const featuredTag = isFeatured
+    ? `<span class="featured-badge">${escapeText(badgeLabel || '대표 필독')}</span>`
+    : '';
+
+  return `
+    <article class="info-card">
+      <div class="card-image">
+        <span class="badge badge-green">${safeCategory}</span>
+        <img src="${safeThumb}" alt="${safeTitle}" loading="lazy">
+      </div>
+      <div class="card-body">
+        ${featuredTag}
+        ${seriesTag}
+        <h3 class="card-title">
+          <a href="${safeUrl}">${safeTitle}</a>
+        </h3>
+        <p class="card-text">${safeSummary}</p>
+        <div class="card-meta">
+          <span>${safeDate}</span>
+          <a href="${safeUrl}" class="read-more">자세히 보기 &rarr;</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function initFeaturedCuration(articles) {
+  const sectionEl = document.getElementById('featuredCurationSection');
+  const gridEl = document.getElementById('featuredGrid');
+  if (!sectionEl || !gridEl || !Array.isArray(articles)) return;
+
+  let picked = articles.filter(a => a.featured === true || a.recommended === true);
+  if (picked.length === 0 && FEATURED_SLUGS.length > 0) {
+    const slugSet = new Set(FEATURED_SLUGS);
+    picked = articles.filter(a => slugSet.has(String(a.slug || '').trim()));
+  }
+
+  picked = picked.slice(0, 3);
+  if (picked.length === 0) {
+    sectionEl.style.display = 'none';
+    return;
+  }
+
+  gridEl.innerHTML = picked.map(article => renderCardHtml(article, {
+    isFeatured: true,
+    badgeLabel: '대표 필독'
+  })).join('');
+  sectionEl.style.display = '';
+}
+
+function initSeriesPostNav(articles) {
+  const navEl = document.getElementById('seriesPostNav');
+  if (!navEl || !Array.isArray(articles)) return;
+
+  const currentSlug = getCurrentSlug();
+  if (!currentSlug) {
+    navEl.style.display = 'none';
+    return;
+  }
+
+  const currentArticle = articles.find(
+    a => String(a.slug || '').trim().replace(/^\/+|\/+$/g, '') === currentSlug
+  );
+  const seriesName = currentArticle ? String(currentArticle.series || '').trim() : '';
+  if (!currentArticle || !seriesName) {
+    navEl.style.display = 'none';
+    return;
+  }
+
+  const sameSeries = articles
+    .filter(a => String(a.series || '').trim() === seriesName)
+    .sort((a, b) => {
+      const dateA = String(a.date || a.dateStr || '');
+      const dateB = String(b.date || b.dateStr || '');
+      return dateA.localeCompare(dateB);
+    });
+
+  const idx = sameSeries.findIndex(
+    a => String(a.slug || '').trim().replace(/^\/+|\/+$/g, '') === currentSlug
+  );
+  if (idx === -1) {
+    navEl.style.display = 'none';
+    return;
+  }
+
+  const prevArticle = idx > 0 ? sameSeries[idx - 1] : null;
+  const nextArticle = idx < sameSeries.length - 1 ? sameSeries[idx + 1] : null;
+
+  if (!prevArticle && !nextArticle) {
+    navEl.style.display = 'none';
+    return;
+  }
+
+  const prevHtml = prevArticle
+    ? `
+      <a href="${buildArticleUrl(prevArticle.slug)}" class="series-nav-card prev-card">
+        <span class="series-nav-dir">&larr; 이전 글 (${escapeText(seriesName)})</span>
+        <span class="series-nav-title">${escapeText(cleanArticleTitle(prevArticle))}</span>
+      </a>
+    `
+    : `<div></div>`;
+
+  const nextHtml = nextArticle
+    ? `
+      <a href="${buildArticleUrl(nextArticle.slug)}" class="series-nav-card next-card">
+        <span class="series-nav-dir">다음 글 (${escapeText(seriesName)}) &rarr;</span>
+        <span class="series-nav-title">${escapeText(cleanArticleTitle(nextArticle))}</span>
+      </a>
+    `
+    : `<div></div>`;
+
+  navEl.innerHTML = prevHtml + nextHtml;
+  navEl.style.display = 'grid';
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -27,11 +185,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const searchBtn = document.getElementById('globalSearchBtn');
   const seriesTabsContainer = document.getElementById('seriesTabs');
   const filterStatusText = document.getElementById('filterStatusText');
+  const hasSeriesNav = Boolean(document.getElementById('seriesPostNav'));
+  const hasFeatured = Boolean(document.getElementById('featuredGrid'));
 
-  if (!grid) return;
+  if (!grid && !searchInput && !hasSeriesNav && !hasFeatured) return;
 
-  const initialGridHtml = grid.innerHTML;
-  const currentCategoryKey = (grid.dataset.category || 'all').trim();
+  const currentCategoryKey = grid ? (grid.dataset.category || 'all').trim() : 'all';
   const targetKoreanCategory = REVERSE_CATEGORY_MAP[currentCategoryKey] || null;
 
   let allArticles = [];
@@ -49,20 +208,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
   }
 
-  function renderFilteredGrid() {
+  function getFilteredArticles() {
     const query = searchQuery.trim().toLowerCase();
-    const isFiltering = Boolean(query) || (activeSeries && activeSeries !== 'all');
-
-    if (!isFiltering) {
-      grid.innerHTML = initialGridHtml;
-      if (filterStatusText) {
-        const baseCount = allArticles.filter(matchesCategory).length;
-        filterStatusText.textContent = `총 ${baseCount}개의 아카이브 리포트`;
-      }
-      return;
-    }
-
-    const filtered = allArticles.filter(article => {
+    return allArticles.filter(article => {
       if (!matchesCategory(article)) return false;
 
       const articleSeries = String(article.series || '').trim();
@@ -76,9 +224,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       return matchSeries && matchQuery;
     });
+  }
+
+  function renderGrid() {
+    if (!grid) return;
+
+    const query = searchQuery.trim();
+    const isFiltering = Boolean(query) || (activeSeries && activeSeries !== 'all');
+    const filtered = getFilteredArticles();
 
     if (filterStatusText) {
-      filterStatusText.textContent = `검색/필터 결과 ${filtered.length}개 리포트`;
+      filterStatusText.textContent = isFiltering
+        ? `검색/필터 결과 ${filtered.length}개 리포트`
+        : `총 ${filtered.length}개의 아카이브 리포트`;
     }
 
     if (filtered.length === 0) {
@@ -91,41 +249,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    grid.innerHTML = filtered.map(article => {
-      const cleanTitleRaw = String(article.title || article.slug || '').replace(
-        /^\[(?:기획\s*연재|연재|시리즈)[^\]]*\]\s*/,
-        ''
-      );
-      const safeTitle = escapeText(cleanTitleRaw);
-      const safeCategory = escapeText(article.category || '기타');
-      const safeSummary = escapeText(article.summary || '');
-      const safeDate = escapeText(article.dateStr || article.date || '');
-      const safeThumb = escapeText(article.thumbnail || '/images/logo.png');
-      const safeUrl = `/${encodeURIComponent(article.slug)}`;
-      const seriesTag = article.series
-        ? `<span class="card-series-tag">${escapeText(article.series)}</span>`
-        : '';
-
-      return `
-        <article class="info-card">
-          <div class="card-image">
-            <span class="badge badge-green">${safeCategory}</span>
-            <img src="${safeThumb}" alt="${safeTitle}" loading="lazy">
-          </div>
-          <div class="card-body">
-            ${seriesTag}
-            <h3 class="card-title">
-              <a href="${safeUrl}">${safeTitle}</a>
-            </h3>
-            <p class="card-text">${safeSummary}</p>
-            <div class="card-meta">
-              <span>${safeDate}</span>
-              <a href="${safeUrl}" class="read-more">자세히 보기 &rarr;</a>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
+    grid.innerHTML = filtered.map(article => renderCardHtml(article)).join('');
   }
 
   function initSeriesTabs(articles) {
@@ -155,15 +279,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     seriesTabsContainer.innerHTML = tabsHtml;
 
-    seriesTabsContainer.addEventListener('click', (e) => {
-      const btn = e.target.closest('.series-tab');
-      if (!btn) return;
+    if (!seriesTabsContainer.dataset.bound) {
+      seriesTabsContainer.dataset.bound = '1';
+      seriesTabsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.series-tab');
+        if (!btn) return;
 
-      seriesTabsContainer.querySelectorAll('.series-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeSeries = btn.dataset.series || 'all';
-      renderFilteredGrid();
-    });
+        seriesTabsContainer.querySelectorAll('.series-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeSeries = btn.dataset.series || 'all';
+        renderGrid();
+      });
+    }
+  }
+
+  function applySearchValue(value) {
+    searchQuery = String(value || '');
+    if (grid) {
+      renderGrid();
+    } else if (searchQuery.trim()) {
+      window.location.href = `/?q=${encodeURIComponent(searchQuery.trim())}`;
+    }
   }
 
   try {
@@ -171,23 +307,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!res.ok) throw new Error('posts-data.json 로드 실패');
     allArticles = await res.json();
 
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q');
+    if (initialQ) {
+      searchQuery = initialQ;
+      if (searchInput) searchInput.value = initialQ;
+    }
+
+    initFeaturedCuration(allArticles);
     initSeriesTabs(allArticles);
-    renderFilteredGrid();
+    renderGrid();
+    initSeriesPostNav(allArticles);
 
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderFilteredGrid();
+        applySearchValue(e.target.value);
+      });
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applySearchValue(searchInput.value);
+        }
       });
     }
 
     if (searchBtn && searchInput) {
       searchBtn.addEventListener('click', () => {
-        searchQuery = searchInput.value;
-        renderFilteredGrid();
+        applySearchValue(searchInput.value);
       });
     }
   } catch (err) {
     console.error('아카이브 데이터 로딩 오류:', err);
+    if (grid) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+          <p style="font-size: 1.05rem; font-weight: 700;">기사를 불러오는 중 오류가 발생했습니다.</p>
+        </div>
+      `;
+    }
   }
 });
