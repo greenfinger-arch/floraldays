@@ -1034,7 +1034,7 @@ img {
 }
 
 /* ==========================================================================
-   10. 기사 본문 타이포그래피 & 레이아웃 이퀄라이징
+   10. 기사 제목-본문 크기 밸런스 & 상세 레이아웃 통일
    ========================================================================== */
 .article-container {
   max-width: 820px;
@@ -1044,6 +1044,12 @@ img {
   border-radius: 6px;
   border: 1px solid var(--border-color);
   box-shadow: 0 4px 20px rgba(45, 90, 39, 0.04);
+}
+
+.article-header {
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 22px;
+  margin-bottom: 32px;
 }
 
 .article-category {
@@ -1057,11 +1063,12 @@ img {
   margin-bottom: 14px;
 }
 
+.article-header h1,
 .article-title {
-  font-size: 2rem;
+  font-size: 2.05rem;
   font-weight: 800;
-  line-height: 1.38;
-  letter-spacing: -0.02em;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
   color: var(--primary);
   margin-bottom: 16px;
   word-break: keep-all;
@@ -1086,7 +1093,6 @@ img {
   border: 1px solid var(--border-color);
 }
 
-/* 상세 본문(.article-body)과 정책/안내 본문(.article-content) 기준 통일 */
 .article-body,
 .article-content {
   font-size: 1.06rem;
@@ -1098,7 +1104,7 @@ img {
 
 .article-body h2,
 .article-content h2 {
-  font-size: 1.45rem;
+  font-size: 1.42rem;
   font-weight: 800;
   line-height: 1.4;
   color: var(--primary);
@@ -1110,7 +1116,7 @@ img {
 
 .article-body h3,
 .article-content h3 {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 700;
   line-height: 1.45;
   color: var(--primary);
@@ -1220,30 +1226,31 @@ img {
 
 @media (max-width: 768px) {
   .article-container {
-    margin: 20px 16px 0;
+    margin: 16px 16px 0;
     padding: 26px 20px;
   }
 
+  .article-header h1,
   .article-title {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     line-height: 1.38;
   }
 
   .article-body,
   .article-content {
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.82;
   }
 
   .article-body h2,
   .article-content h2 {
-    font-size: 1.28rem;
+    font-size: 1.25rem;
     margin: 34px 0 14px;
   }
 
   .article-body h3,
   .article-content h3 {
-    font-size: 1.12rem;
+    font-size: 1.1rem;
     margin: 24px 0 10px;
   }
 
