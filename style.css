@@ -1032,3 +1032,225 @@ img {
     font-size: 0.92rem;
   }
 }
+
+/* ==========================================================================
+   10. 기사 본문 타이포그래피 & 레이아웃 이퀄라이징
+   ========================================================================== */
+.article-container {
+  max-width: 820px;
+  margin: 36px auto 0;
+  padding: 44px 40px;
+  background-color: var(--card-bg);
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 20px rgba(45, 90, 39, 0.04);
+}
+
+.article-category {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background-color: var(--secondary);
+  margin-bottom: 14px;
+}
+
+.article-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  margin-bottom: 16px;
+  word-break: keep-all;
+}
+
+.article-meta-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.article-thumb {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 32px;
+  border: 1px solid var(--border-color);
+}
+
+/* 상세 본문(.article-body)과 정책/안내 본문(.article-content) 기준 통일 */
+.article-body,
+.article-content {
+  font-size: 1.06rem;
+  line-height: 1.85;
+  letter-spacing: -0.005em;
+  color: var(--text-main);
+  word-break: keep-all;
+}
+
+.article-body h2,
+.article-content h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--primary);
+  border-left: 4px solid var(--primary);
+  border-bottom: none;
+  padding-left: 14px;
+  margin: 42px 0 18px;
+}
+
+.article-body h3,
+.article-content h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--primary);
+  margin: 30px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.article-body p,
+.article-content p {
+  margin-bottom: 20px;
+}
+
+.article-body ul,
+.article-body ol,
+.article-content ul,
+.article-content ol {
+  margin: 0 0 22px 22px;
+}
+
+.article-body li,
+.article-content li {
+  margin-bottom: 8px;
+  line-height: 1.8;
+}
+
+.article-body strong,
+.article-content strong {
+  color: var(--primary);
+  font-weight: 700;
+  background: linear-gradient(to top, #E8EFE6 48%, transparent 48%);
+  padding: 0 2px;
+}
+
+.article-body blockquote,
+.article-content blockquote {
+  background-color: #F4F7F4;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+  padding: 18px 22px;
+  margin: 28px 0;
+  font-size: 1rem;
+  line-height: 1.78;
+  color: var(--text-main);
+}
+
+.article-body table,
+.article-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 28px 0;
+  font-size: 0.96rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color);
+}
+
+.article-body th,
+.article-body td,
+.article-content th,
+.article-content td {
+  padding: 12px 15px;
+  border: 1px solid var(--border-color);
+  text-align: left;
+  line-height: 1.6;
+}
+
+.article-body th,
+.article-content th {
+  background-color: #F0F4EF;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.article-body tr:nth-child(even),
+.article-content tr:nth-child(even) {
+  background-color: #F8FAF8;
+}
+
+.article-body hr,
+.article-content hr {
+  margin: 40px 0;
+  border: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.back-btn-wrapper {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.back-btn {
+  display: inline-block;
+  padding: 11px 22px;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+
+.back-btn:hover {
+  background-color: var(--primary-dark);
+}
+
+@media (max-width: 768px) {
+  .article-container {
+    margin: 20px 16px 0;
+    padding: 26px 20px;
+  }
+
+  .article-title {
+    font-size: 1.65rem;
+    line-height: 1.38;
+  }
+
+  .article-body,
+  .article-content {
+    font-size: 1.02rem;
+    line-height: 1.82;
+  }
+
+  .article-body h2,
+  .article-content h2 {
+    font-size: 1.28rem;
+    margin: 34px 0 14px;
+  }
+
+  .article-body h3,
+  .article-content h3 {
+    font-size: 1.12rem;
+    margin: 24px 0 10px;
+  }
+
+  .article-body table,
+  .article-content table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
