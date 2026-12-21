@@ -3,29 +3,33 @@ const path = require('path');
 const yaml = require('js-yaml');
 const { marked } = require('marked');
 
-const SITE_URL = 'https://rework5060.com';
-const SITE_NAME = '시니어내일포럼';
+const SITE_URL = 'https://floraldays.com';
+const SITE_NAME = '플로럴데이즈';
 const ROOT_DIR = __dirname;
 const POSTS_DIR = path.join(ROOT_DIR, 'posts');
 const POST_OUT_DIR = path.join(ROOT_DIR, 'post');
 
 const CATEGORY_MAP = {
-  '일자리·자격증': 'jobs',
-  '시니어 재취업': 'jobs',
-  '연금·재무': 'finance',
-  '복지·정책': 'welfare',
-  '건강·생활': 'health'
+  '나무의사·국가자격증 스터디': 'study',
+  '수목진료 및 병해충 실무 SOP': 'sop',
+  '식물 트렌드 & 스마트 가드닝': 'trend',
+  '홈가드닝 & 반려식물 클리닉': 'homecare',
+  '도시숲, 생태 및 나무 인문학': 'ecostory',
+  '식물 창업·전업 & 매장 리뉴얼': 'biz'
 };
 
 const CATEGORY_PAGES = [
-  'jobs.html',
-  'finance.html',
-  'welfare.html',
-  'health.html'
+  'study.html',
+  'sop.html',
+  'trend.html',
+  'homecare.html',
+  'ecostory.html',
+  'biz.html'
 ];
 
 const POLICY_PAGES = [
   'about.html',
+  'contact.html',
   'privacy.html',
   'terms.html'
 ];
@@ -50,10 +54,18 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+function normalizeSlug(slug) {
+  return String(slug || '')
+    .trim()
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/^post\//i, '')
+    .replace(/\.html$/i, '');
+}
+
 function buildArticleUrl(slug) {
-  const cleanSlug = String(slug || '').trim().replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
+  const cleanSlug = normalizeSlug(slug);
   if (!cleanSlug) return '/';
-  return `/post/${encodeURIComponent(cleanSlug)}.html`;
+  return `/post/${cleanSlug.split('/').map(part => encodeURIComponent(part)).join('/')}.html`;
 }
 
 function parsePublishDate(rawValue) {
@@ -135,7 +147,7 @@ function renderCardsHtml(articles) {
     return `
       <article class="info-card">
         <div class="card-image">
-          <span class="badge">${category}</span>
+          <span class="badge badge-green">${category}</span>
           <img src="${thumb}" alt="${title}" loading="lazy">
         </div>
         <div class="card-body">
@@ -158,8 +170,8 @@ function buildArticlePage(templateHtml, article) {
   const ogImage = normalizeThumbnail(article.thumbnail);
   const categoryName = article.category || '가이드';
   const categoryUrl = article.categoryKey
-    ? `${SITE_URL}/${article.categoryKey}`
-    : `${SITE_URL}/jobs`;
+    ? `${SITE_URL}/${article.categoryKey}.html`
+    : `${SITE_URL}/study.html`;
 
   let htmlBody = marked.parse(article.body);
   htmlBody = htmlBody.replace(/<img(?![^>]*loading=)/g, '<img loading="lazy"');
@@ -194,7 +206,7 @@ function buildArticlePage(templateHtml, article) {
         ]
       }
     ]
-  });
+  }).replace(/</g, '\\u003c');
 
   const seoHeadTags = `
   <meta name="description" content="${escapeHtml(description)}">
@@ -215,13 +227,18 @@ function buildArticlePage(templateHtml, article) {
   let out = templateHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(fullTitle)}</title>`);
   out = out.replace(/<\/head>/i, `${seoHeadTags}\n</head>`);
 
-  // article.html의 실제 슬롯(postStatus, postHeader, postTitle, postCategory, postDate, postAuthor, crumbTitle, postContent)에 주입
   out = out.replace(/<div id="postStatus"[^>]*>[\s\S]*?<\/div>/i, '');
+  out = replaceElementInnerHtml(out, 'crumbTitle', escapeHtml(article.title));
   out = replaceElementInnerHtml(out, 'postCategory', escapeHtml(categoryName));
   out = replaceElementInnerHtml(out, 'postTitle', escapeHtml(article.title));
   out = replaceElementInnerHtml(out, 'postDate', escapeHtml(article.dateStr));
   out = replaceElementInnerHtml(out, 'postAuthor', escapeHtml(article.author || `${SITE_NAME} 편집부`));
-  out = replaceElementInnerHtml(out, 'crumbTitle', escapeHtml(article.title));
+  out = out.replace(
+    /<img\b[^>]*\bid=["']articleThumb["'][^>]*>/i,
+    article.thumbnail
+      ? `<img id="articleThumb" class="article-thumb" src="${escapeHtml(ogImage)}" alt="${escapeHtml(article.title)}" loading="lazy">`
+      : ''
+  );
   out = replaceElementInnerHtml(out, 'postContent', `<div class="article-body">\n${htmlBody}\n</div>`);
 
   return out;
@@ -230,8 +247,8 @@ function buildArticlePage(templateHtml, article) {
 function buildSitemap(publishedArticles) {
   const staticUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
-    ...CATEGORY_PAGES.map(page => ({ loc: `${SITE_URL}/${page.replace(/\.html$/, '')}`, priority: '0.8' })),
-    ...POLICY_PAGES.map(page => ({ loc: `${SITE_URL}/${page.replace(/\.html$/, '')}`, priority: '0.5' }))
+    ...CATEGORY_PAGES.map(page => ({ loc: `${SITE_URL}/${page}`, priority: '0.8' })),
+    ...POLICY_PAGES.map(page => ({ loc: `${SITE_URL}/${page}`, priority: '0.5' }))
   ];
 
   const postUrls = publishedArticles.map(a => ({
@@ -266,14 +283,14 @@ function run() {
       }
 
       const rawDate = parsePublishDate(meta.date);
-      const slug = String(
+      const slug = normalizeSlug(
         meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/i, '')
-      ).trim().replace(/^\/+|\/+$/g, '');
+      );
       if (!slug || slug.includes('..')) return null;
 
       const title = String(meta.title || slug).trim();
       const category = String(meta.category || '가이드').trim();
-      const categoryKey = String(meta.categoryKey || CATEGORY_MAP[category] || 'jobs').trim();
+      const categoryKey = String(meta.categoryKey || CATEGORY_MAP[category] || 'study').trim();
 
       return {
         file,
@@ -281,6 +298,9 @@ function run() {
         title,
         category,
         categoryKey,
+        series: String(meta.series || '').trim(),
+        featured: meta.featured === true || String(meta.featured).toLowerCase() === 'true',
+        recommended: meta.recommended === true || String(meta.recommended).toLowerCase() === 'true',
         author: String(meta.author || `${SITE_NAME} 편집부`).trim(),
         summary: String(meta.excerpt || meta.summary || meta.description || '').trim(),
         thumbnail: String(meta.thumbnail || '').trim(),
@@ -315,6 +335,7 @@ function run() {
     const templateHtml = fs.readFileSync(templatePath, 'utf8');
     for (const article of published) {
       const outFile = path.join(POST_OUT_DIR, `${article.slug}.html`);
+      fs.mkdirSync(path.dirname(outFile), { recursive: true });
       fs.writeFileSync(outFile, buildArticlePage(templateHtml, article), 'utf8');
     }
   }
