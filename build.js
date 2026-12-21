@@ -163,42 +163,60 @@ function renderCardsHtml(articles) {
   }).join('\n');
 }
 
-function renderNavCardHtml(article, dirLabel, extraClass = '') {
-  if (!article) return '<div></div>';
-  const url = buildArticleUrl(article.slug);
-  const title = escapeHtml(article.title);
+function buildFooterLinkBarHtml(articles, article) {
+  const seriesName = String(article.series || '').trim();
+
+  // 1) 기획 시리즈 글: 좌측 이전 글 / 우측 다음 글 균형 배치
+  if (seriesName) {
+    const sameSeries = articles
+      .filter(item => String(item.series || '').trim() === seriesName)
+      .sort((a, b) => String(a.dateStr || '').localeCompare(String(b.dateStr || '')));
+
+    const idx = sameSeries.findIndex(item => item.slug === article.slug);
+    const prevArticle = idx > 0 ? sameSeries[idx - 1] : null;
+    const nextArticle = idx >= 0 && idx < sameSeries.length - 1 ? sameSeries[idx + 1] : null;
+
+    if (!prevArticle && !nextArticle) return '';
+
+    const prevLink = prevArticle
+      ? `<a class="footer-nav-link prev" href="${buildArticleUrl(prevArticle.slug)}">&larr; 이전: ${escapeHtml(prevArticle.title)}</a>`
+      : `<span class="footer-nav-placeholder">시리즈 첫 글</span>`;
+    const nextLink = nextArticle
+      ? `<a class="footer-nav-link next" href="${buildArticleUrl(nextArticle.slug)}">다음: ${escapeHtml(nextArticle.title)} &rarr;</a>`
+      : `<span class="footer-nav-placeholder">시리즈 마지막 글</span>`;
+
+    return `
+      <div class="footer-link-row series-row">
+        <span class="footer-link-badge">${escapeHtml(seriesName)}</span>
+        <div class="footer-series-links">${prevLink}${nextLink}</div>
+      </div>
+    `.trim();
+  }
+
+  // 2) 일반 글: 같은 카테고리 우선으로 관련 기사 2개를 좌·우 1행으로 균형 배치
+  const sameCategory = articles.filter(
+    item => item.slug !== article.slug && item.categoryKey === article.categoryKey
+  );
+  const fallback = articles.filter(
+    item => item.slug !== article.slug && item.categoryKey !== article.categoryKey
+  );
+  const picked = [...sameCategory, ...fallback].slice(0, 2);
+  if (!picked.length) return '';
+
+  const leftLink = `<a class="footer-nav-link prev" href="${buildArticleUrl(picked[0].slug)}">${escapeHtml(picked[0].title)} &rarr;</a>`;
+  const rightLink = picked[1]
+    ? `<a class="footer-nav-link next" href="${buildArticleUrl(picked[1].slug)}">${escapeHtml(picked[1].title)} &rarr;</a>`
+    : `<span class="footer-nav-placeholder">전체 아카이브 보기</span>`;
+
   return `
-    <a href="${url}" class="series-nav-card ${extraClass}">
-      <span class="series-nav-dir">${dirLabel}</span>
-      <span class="series-nav-title">${title}</span>
-    </a>
+    <div class="footer-link-row related-row">
+      <span class="footer-link-badge">관련 기사</span>
+      <div class="footer-series-links">${leftLink}${rightLink}</div>
+    </div>
   `.trim();
 }
 
-function buildPrevNextHtml(articles, currentIndex) {
-  const newerArticle = currentIndex > 0 ? articles[currentIndex - 1] : null;
-  const olderArticle = currentIndex < articles.length - 1 ? articles[currentIndex + 1] : null;
-  if (!newerArticle && !olderArticle) return '';
-
-  return [
-    renderNavCardHtml(newerArticle, '&larr; 다음 기사 (최신)', 'prev-card'),
-    renderNavCardHtml(olderArticle, '이전 기사 &rarr;', 'next-card')
-  ].join('\n');
-}
-
-function buildRelatedArticlesHtml(articles, currentArticle, limit = 3) {
-  const sameCategory = articles.filter(
-    item => item.slug !== currentArticle.slug && item.categoryKey === currentArticle.categoryKey
-  );
-  const fallback = articles.filter(
-    item => item.slug !== currentArticle.slug && item.categoryKey !== currentArticle.categoryKey
-  );
-  const picked = [...sameCategory, ...fallback].slice(0, limit);
-  if (!picked.length) return '';
-  return renderCardsHtml(picked);
-}
-
-function buildArticlePage(templateHtml, article, articles, currentIndex) {
+function buildArticlePage(templateHtml, article, articles) {
   const canonicalUrl = `${SITE_URL}${buildArticleUrl(article.slug)}`;
   const fullTitle = `${article.title} | ${SITE_NAME}`;
   const description = article.summary || article.title;
@@ -276,18 +294,9 @@ function buildArticlePage(templateHtml, article, articles, currentIndex) {
   );
   out = replaceElementInnerHtml(out, 'postContent', `<div class="article-body">\n${htmlBody}\n</div>`);
 
-  const prevNextHtml = buildPrevNextHtml(articles, currentIndex);
-  if (prevNextHtml) {
-    out = replaceElementInnerHtml(out, 'articlePrevNextNav', prevNextHtml);
-  }
-
-  const relatedHtml = buildRelatedArticlesHtml(articles, article, 3);
-  if (relatedHtml) {
-    out = replaceElementInnerHtml(out, 'relatedArticlesGrid', relatedHtml);
-    out = out.replace(
-      /(<section[^>]*\bid=["']relatedArticlesSection["'][^>]*)\s*style=["'][^"']*["']/i,
-      '$1'
-    );
+  const footerLinkBarHtml = buildFooterLinkBarHtml(articles, article);
+  if (footerLinkBarHtml) {
+    out = replaceElementInnerHtml(out, 'articleFooterLinkBar', footerLinkBarHtml);
   }
 
   return out;
@@ -382,11 +391,10 @@ function run() {
   if (fs.existsSync(templatePath)) {
     fs.mkdirSync(POST_OUT_DIR, { recursive: true });
     const templateHtml = fs.readFileSync(templatePath, 'utf8');
-    for (let i = 0; i < published.length; i += 1) {
-      const article = published[i];
+    for (const article of published) {
       const outFile = path.join(POST_OUT_DIR, `${article.slug}.html`);
       fs.mkdirSync(path.dirname(outFile), { recursive: true });
-      fs.writeFileSync(outFile, buildArticlePage(templateHtml, article, published, i), 'utf8');
+      fs.writeFileSync(outFile, buildArticlePage(templateHtml, article, published), 'utf8');
     }
   }
 
