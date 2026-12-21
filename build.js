@@ -163,7 +163,42 @@ function renderCardsHtml(articles) {
   }).join('\n');
 }
 
-function buildArticlePage(templateHtml, article) {
+function renderNavCardHtml(article, dirLabel, extraClass = '') {
+  if (!article) return '<div></div>';
+  const url = buildArticleUrl(article.slug);
+  const title = escapeHtml(article.title);
+  return `
+    <a href="${url}" class="series-nav-card ${extraClass}">
+      <span class="series-nav-dir">${dirLabel}</span>
+      <span class="series-nav-title">${title}</span>
+    </a>
+  `.trim();
+}
+
+function buildPrevNextHtml(articles, currentIndex) {
+  const newerArticle = currentIndex > 0 ? articles[currentIndex - 1] : null;
+  const olderArticle = currentIndex < articles.length - 1 ? articles[currentIndex + 1] : null;
+  if (!newerArticle && !olderArticle) return '';
+
+  return [
+    renderNavCardHtml(newerArticle, '&larr; 다음 기사 (최신)', 'prev-card'),
+    renderNavCardHtml(olderArticle, '이전 기사 &rarr;', 'next-card')
+  ].join('\n');
+}
+
+function buildRelatedArticlesHtml(articles, currentArticle, limit = 3) {
+  const sameCategory = articles.filter(
+    item => item.slug !== currentArticle.slug && item.categoryKey === currentArticle.categoryKey
+  );
+  const fallback = articles.filter(
+    item => item.slug !== currentArticle.slug && item.categoryKey !== currentArticle.categoryKey
+  );
+  const picked = [...sameCategory, ...fallback].slice(0, limit);
+  if (!picked.length) return '';
+  return renderCardsHtml(picked);
+}
+
+function buildArticlePage(templateHtml, article, articles, currentIndex) {
   const canonicalUrl = `${SITE_URL}${buildArticleUrl(article.slug)}`;
   const fullTitle = `${article.title} | ${SITE_NAME}`;
   const description = article.summary || article.title;
@@ -240,6 +275,20 @@ function buildArticlePage(templateHtml, article) {
       : ''
   );
   out = replaceElementInnerHtml(out, 'postContent', `<div class="article-body">\n${htmlBody}\n</div>`);
+
+  const prevNextHtml = buildPrevNextHtml(articles, currentIndex);
+  if (prevNextHtml) {
+    out = replaceElementInnerHtml(out, 'articlePrevNextNav', prevNextHtml);
+  }
+
+  const relatedHtml = buildRelatedArticlesHtml(articles, article, 3);
+  if (relatedHtml) {
+    out = replaceElementInnerHtml(out, 'relatedArticlesGrid', relatedHtml);
+    out = out.replace(
+      /(<section[^>]*\bid=["']relatedArticlesSection["'][^>]*)\s*style=["'][^"']*["']/i,
+      '$1'
+    );
+  }
 
   return out;
 }
@@ -333,10 +382,11 @@ function run() {
   if (fs.existsSync(templatePath)) {
     fs.mkdirSync(POST_OUT_DIR, { recursive: true });
     const templateHtml = fs.readFileSync(templatePath, 'utf8');
-    for (const article of published) {
+    for (let i = 0; i < published.length; i += 1) {
+      const article = published[i];
       const outFile = path.join(POST_OUT_DIR, `${article.slug}.html`);
       fs.mkdirSync(path.dirname(outFile), { recursive: true });
-      fs.writeFileSync(outFile, buildArticlePage(templateHtml, article), 'utf8');
+      fs.writeFileSync(outFile, buildArticlePage(templateHtml, article, published, i), 'utf8');
     }
   }
 
