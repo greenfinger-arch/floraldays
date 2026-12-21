@@ -1296,4 +1296,10 @@ img {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+.related-articles-section {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-color);
+}
 }
