@@ -14,6 +14,7 @@
   --font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --max-width: 1200px;
   --header-height: 75px;
+  --font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
@@ -1260,4 +1261,39 @@ img {
     overflow-x: auto;
     white-space: nowrap;
   }
+
+  /* 섹션 10 하단에 추가 */
+.article-body a {
+  color: var(--secondary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-body img {
+  max-width: 680px;
+  width: 100%;
+  height: auto;
+  margin: 32px auto 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(45, 90, 39, 0.06);
+}
+
+.article-body img + em,
+.article-body p:has(> img) + p > em:only-child {
+  display: block;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  font-style: normal;
+}
+
+.article-body table,
+.article-content table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 }
