@@ -11,10 +11,9 @@
   --text-main: #2C3E35;
   --text-muted: #6C7A72;
   --border-color: #DDE3DE;
-  --font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
   --max-width: 1200px;
   --header-height: 75px;
-  --font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
@@ -1144,6 +1143,33 @@ img {
   line-height: 1.8;
 }
 
+.article-body a {
+  color: var(--secondary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-body img {
+  max-width: 680px;
+  width: 100%;
+  height: auto;
+  margin: 32px auto 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(45, 90, 39, 0.06);
+}
+
+.article-body img + em,
+.article-body p:has(> img) + p > em:only-child {
+  display: block;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  font-style: normal;
+}
+
 .article-body strong,
 .article-content strong {
   color: var(--primary);
@@ -1173,6 +1199,9 @@ img {
   font-size: 0.96rem;
   background-color: #FFFFFF;
   border: 1px solid var(--border-color);
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .article-body th,
@@ -1257,49 +1286,92 @@ img {
 
   .article-body table,
   .article-content table {
-    display: block;
-    overflow-x: auto;
     white-space: nowrap;
   }
+}
 
-  /* 섹션 10 하단에 추가 */
-.article-body a {
-  color: var(--secondary);
-  font-weight: 600;
+/* ==========================================================================
+   11. 본문 하단 단일 내부 링크 바 (시리즈 이전/다음 & 일반 글 관련 기사 2개)
+   ========================================================================== */
+.article-footer-link-bar {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.footer-link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.footer-link-badge {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  background-color: #E8EFE6;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.footer-series-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.footer-nav-link {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-nav-link:hover {
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.article-body img {
-  max-width: 680px;
-  width: 100%;
-  height: auto;
-  margin: 32px auto 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 4px 12px rgba(45, 90, 39, 0.06);
+.footer-nav-link.next,
+.footer-nav-placeholder:last-child {
+  text-align: right;
 }
 
-.article-body img + em,
-.article-body p:has(> img) + p > em:only-child {
-  display: block;
-  text-align: center;
-  font-size: 0.9rem;
+.footer-nav-placeholder {
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 32px;
-  font-style: normal;
 }
 
-.article-body table,
-.article-content table {
-  display: block;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
+@media (max-width: 768px) {
+  .footer-link-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 
-.related-articles-section {
-  margin-top: 44px;
-  padding-top: 28px;
-  border-top: 1px solid var(--border-color);
-}
+  .footer-series-links {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .footer-nav-link {
+    white-space: normal;
+  }
+
+  .footer-nav-link.next,
+  .footer-nav-placeholder:last-child {
+    text-align: left;
+  }
 }
