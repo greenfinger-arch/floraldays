@@ -1291,87 +1291,167 @@ img {
 }
 
 /* ==========================================================================
-   11. 본문 하단 단일 내부 링크 바 (시리즈 이전/다음 & 일반 글 관련 기사 2개)
+   11. 본문 하단 컴팩트 가로 카드 섹션 (시리즈 2열 / 관련 기사 3열)
    ========================================================================== */
 .article-footer-link-bar {
-  margin-top: 36px;
-  padding-top: 20px;
+  margin-top: 38px;
+  padding-top: 24px;
   border-top: 1px solid var(--border-color);
 }
 
-.footer-link-row {
+.footer-link-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-link-heading {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  background-color: var(--bg-main);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 0.96rem;
 }
 
 .footer-link-badge {
   flex-shrink: 0;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  color: var(--primary);
-  background-color: #E8EFE6;
-  padding: 4px 10px;
-  border-radius: 4px;
+  color: #FFFFFF;
+  background-color: var(--primary);
+  padding: 3px 8px;
+  border-radius: 3px;
 }
 
-.footer-series-links {
+.footer-link-grid {
   display: grid;
+  gap: 14px;
+}
+
+.footer-link-grid.is-series {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 16px;
-  flex: 1 1 auto;
+}
+
+.footer-link-grid.is-related {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.footer-link-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.footer-link-card:hover {
+  border-color: var(--primary);
+  background-color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.footer-link-card.is-empty {
+  justify-content: center;
+  min-height: 120px;
+  opacity: 0.72;
+  cursor: default;
+}
+
+.footer-link-card.is-empty:hover {
+  transform: none;
+  background-color: var(--bg-main);
+  border-color: var(--border-color);
+}
+
+.footer-link-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #E8EFE6;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.footer-link-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.footer-link-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
-.footer-nav-link {
-  font-size: 0.94rem;
+.footer-link-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
+}
+
+.footer-link-kicker {
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.footer-nav-link:hover {
+.footer-link-dir {
+  flex-shrink: 0;
+  font-weight: 700;
   color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-.footer-nav-link.next,
-.footer-nav-placeholder:last-child {
-  text-align: right;
+.footer-link-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
 }
 
-.footer-nav-placeholder {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+.footer-link-card:hover .footer-link-title {
+  color: var(--primary);
 }
 
 @media (max-width: 768px) {
-  .footer-link-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .footer-series-links {
+  .footer-link-grid.is-series,
+  .footer-link-grid.is-related {
     grid-template-columns: 1fr;
-    gap: 8px;
-    width: 100%;
+    gap: 10px;
   }
 
-  .footer-nav-link {
-    white-space: normal;
+  .footer-link-card {
+    flex-direction: row;
+    align-items: stretch;
   }
 
-  .footer-nav-link.next,
-  .footer-nav-placeholder:last-child {
-    text-align: left;
+  .footer-link-thumb {
+    flex: 0 0 112px;
+    width: 112px;
+    aspect-ratio: auto;
+    height: 82px;
+    border-bottom: none;
+    border-right: 1px solid var(--border-color);
+  }
+
+  .footer-link-body {
+    justify-content: center;
+    padding: 8px 12px;
   }
 }
