@@ -172,7 +172,6 @@ function renderFooterCardHtml(article, options = {}) {
         <div class="footer-link-body">
           <span class="footer-link-kicker">${escapeHtml(badgeText || '이어 읽기')}</span>
           <strong class="footer-link-title">${escapeHtml(dirLabel || '전체 아카이브 보기')}</strong>
-          <p class="footer-link-summary">플로럴데이즈의 다른 수목·가드닝 리포트도 함께 둘러보세요.</p>
         </div>
       </div>
     `.trim();
@@ -180,7 +179,6 @@ function renderFooterCardHtml(article, options = {}) {
 
   const thumb = escapeHtml(normalizeThumbnail(article.thumbnail));
   const title = escapeHtml(article.title);
-  const summary = escapeHtml(article.summary || article.category || '');
   const url = buildArticleUrl(article.slug);
 
   return `
@@ -194,7 +192,6 @@ function renderFooterCardHtml(article, options = {}) {
           ${dirLabel ? `<span class="footer-link-dir">${escapeHtml(dirLabel)}</span>` : ''}
         </div>
         <h3 class="footer-link-title">${title}</h3>
-        ${summary ? `<p class="footer-link-summary">${summary}</p>` : ''}
       </div>
     </a>
   `.trim();
@@ -203,7 +200,7 @@ function renderFooterCardHtml(article, options = {}) {
 function buildFooterLinkBarHtml(articles, article) {
   const seriesName = String(article.series || '').trim();
 
-  // 1) 기획 시리즈 글: 좌측 이전 글 카드 / 우측 다음 글 카드
+  // 1) 기획 시리즈 글: 이전 화 / 다음 화 2열 배치
   if (seriesName) {
     const sameSeries = articles
       .filter(item => String(item.series || '').trim() === seriesName)
@@ -229,35 +226,27 @@ function buildFooterLinkBarHtml(articles, article) {
           <span class="footer-link-badge">기획 연재</span>
           <strong>${escapeHtml(seriesName)}</strong>
         </div>
-        <div class="footer-link-grid">${leftCard}${rightCard}</div>
+        <div class="footer-link-grid is-series">${leftCard}${rightCard}</div>
       </div>
     `.trim();
   }
 
-  // 2) 일반 글: 같은 카테고리 우선으로 관련 기사 카드 2개
+  // 2) 일반 글: 관련 기사 3개를 가로 한 줄(3열)로 컴팩트하게 배치
   const sameCategory = articles.filter(
     item => item.slug !== article.slug && item.categoryKey === article.categoryKey
   );
   const fallback = articles.filter(
     item => item.slug !== article.slug && item.categoryKey !== article.categoryKey
   );
-  const picked = [...sameCategory, ...fallback].slice(0, 2);
+  const picked = [...sameCategory, ...fallback].slice(0, 3);
   if (!picked.length) return '';
 
-  const leftCard = renderFooterCardHtml(picked[0], {
-    badgeText: picked[0].category || '관련 기사',
-    dirLabel: '추천 01'
-  });
-  const rightCard = picked[1]
-    ? renderFooterCardHtml(picked[1], {
-        badgeText: picked[1].category || '관련 기사',
-        dirLabel: '추천 02'
-      })
-    : renderFooterCardHtml(null, {
-        badgeText: '아카이브',
-        dirLabel: '더 많은 글',
-        isPlaceholder: true
-      });
+  const cardsHtml = picked.map((item, idx) =>
+    renderFooterCardHtml(item, {
+      badgeText: item.category || '관련 기사',
+      dirLabel: `0${idx + 1}`
+    })
+  ).join('\n');
 
   return `
     <div class="footer-link-section">
@@ -265,7 +254,7 @@ function buildFooterLinkBarHtml(articles, article) {
         <span class="footer-link-badge">관련 기사</span>
         <strong>함께 읽으면 좋은 리포트</strong>
       </div>
-      <div class="footer-link-grid">${leftCard}${rightCard}</div>
+      <div class="footer-link-grid is-related">${cardsHtml}</div>
     </div>
   `.trim();
 }
