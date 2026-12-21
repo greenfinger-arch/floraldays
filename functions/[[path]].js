@@ -8,10 +8,10 @@ export async function onRequest(context) {
     return env.ASSETS.fetch(request);
   }
 
-  // 2. 확장자가 있는 정적 파일(.html, .css, .js, .png 등)은 파일 그대로 읽기
+  // 2. 확장자가 있는 정적 파일(.html, .css, .js, .png, .json, .xml 등)은 그대로 서빙
   const hasExtension = /\.[a-zA-Z0-9]+$/.test(pathname);
 
-  // 3. 플로럴데이즈 카테고리, 정책 및 고정 페이지 경로 목록
+  // 3. 카테고리, 정책 및 고정 페이지 경로 목록
   const staticPaths = [
     '/',
     '/study', '/study.html',
@@ -29,7 +29,7 @@ export async function onRequest(context) {
     '/404.html'
   ];
 
-  // 4. 메인, 카테고리, 정적 자원, 관리자 페이지는 그대로 통과
+  // 4. 메인, 카테고리, 정적 자원, 관리자/API 경로는 그대로 통과
   if (
     staticPaths.includes(pathname) ||
     hasExtension ||
@@ -41,16 +41,21 @@ export async function onRequest(context) {
     return env.ASSETS.fetch(request);
   }
 
-  // 5. build.js가 미리 생성한 정적 기사 페이지(/슬러그/index.html) 우선 응답!
-  const cleanSlug = pathname.replace(/\/+$/, '');
-  const staticPostUrl = new URL(`${cleanSlug}/index.html`, url.origin);
-  const staticPostRes = await env.ASSETS.fetch(staticPostUrl.toString());
-
-  if (staticPostRes.ok) {
-    return staticPostRes;
+  // 5. build.js가 생성한 /post/<slug>.html 우선 응답
+  const cleanSlug = pathname.replace(/^\/+|\/+$/g, '').replace(/^post\//i, '').replace(/\.html$/i, '');
+  if (cleanSlug && !cleanSlug.includes('..')) {
+    const postHtmlUrl = new URL(`/post/${cleanSlug}.html`, url.origin);
+    const postHtmlRes = await env.ASSETS.fetch(postHtmlUrl.toString());
+    if (postHtmlRes.ok) {
+      return postHtmlRes;
+    }
   }
 
-  // 6. 미리 생성된 정적 파일이 없는 경우에만 fallback으로 article.html 응답
-  const articleUrl = new URL('/article.html', url.origin);
-  return env.ASSETS.fetch(articleUrl.toString());
+  // 6. 없는 경로는 404.html을 404 상태로 반환
+  const notFoundUrl = new URL('/404.html', url.origin);
+  const notFoundRes = await env.ASSETS.fetch(notFoundUrl.toString());
+  return new Response(notFoundRes.body, {
+    status: 404,
+    headers: notFoundRes.headers
+  });
 }
