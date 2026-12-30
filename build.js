@@ -39,9 +39,15 @@ marked.setOptions({ gfm: true, breaks: true });
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) {
-    return { meta: {}, body: raw.trim() };
+    return { meta: {}, body: String(raw || '').trim() };
   }
-  const meta = yaml.load(match[1]) || {};
+  let meta = {};
+  try {
+    meta = yaml.load(match[1]) || {};
+  } catch (err) {
+    console.warn('YAML 프론트매터 파싱 경고:', err.message);
+    meta = {};
+  }
   const body = (match[2] || '').trim();
   return { meta, body };
 }
@@ -70,7 +76,9 @@ function buildArticleUrl(slug) {
 
 function parsePublishDate(rawValue) {
   if (!rawValue) return new Date(0);
-  if (rawValue instanceof Date) return rawValue;
+  if (rawValue instanceof Date) {
+    return Number.isNaN(rawValue.getTime()) ? new Date(0) : rawValue;
+  }
 
   const str = String(rawValue).trim();
   const dateOnlyMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -86,17 +94,59 @@ function parsePublishDate(rawValue) {
 }
 
 function formatDateStr(rawValue, parsedDate) {
-  if (!rawValue) return '';
-  const str = String(rawValue).trim();
-  const dateOnlyMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (dateOnlyMatch) return dateOnlyMatch[1];
-  return parsedDate.getTime() > 0 ? parsedDate.toISOString().slice(0, 10) : '';
+  if (rawValue) {
+    const str = String(rawValue).trim();
+    const dateOnlyMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (dateOnlyMatch) return dateOnlyMatch[1];
+  }
+  return parsedDate && parsedDate.getTime() > 0
+    ? parsedDate.toISOString().slice(0, 10)
+    : '';
 }
 
 function normalizeThumbnail(thumb) {
   if (!thumb) return `${SITE_URL}/images/logo.png`;
-  if (thumb.startsWith('http://') || thumb.startsWith('https://')) return thumb;
-  return `${SITE_URL}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
+  const trimmed = String(thumb).trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+  return `${SITE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+}
+
+function extractSummaryFromBody(body = '', maxLen = 100) {
+  if (!body) return '';
+
+  let text = String(body)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/^\s*([-*+]|\d+\.)\s+/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    .replace(/^-{3,}$/gm, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+  if (text.length <= maxLen) return text;
+
+  const sliced = text.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.65) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.trim()}…`;
+}
+
+function resolveSummary(meta = {}, body = '', fallbackTitle = '') {
+  const explicit = String(meta.excerpt || meta.summary || meta.description || '').trim();
+  if (explicit) return explicit;
+
+  const autoSummary = extractSummaryFromBody(body, 100);
+  if (autoSummary) return autoSummary;
+
+  return String(fallbackTitle || '').trim();
 }
 
 function replaceElementInnerHtml(htmlContent, id, innerHtml) {
@@ -140,7 +190,7 @@ function renderCardsHtml(articles) {
     const thumb = escapeHtml(normalizeThumbnail(article.thumbnail));
     const title = escapeHtml(article.title);
     const category = escapeHtml(article.category);
-    const summary = escapeHtml(article.summary);
+    const summary = escapeHtml(article.summary || article.title);
     const dateStr = escapeHtml(article.dateStr);
     const url = buildArticleUrl(article.slug);
 
@@ -200,7 +250,6 @@ function renderFooterCardHtml(article, options = {}) {
 function buildFooterLinkBarHtml(articles, article) {
   const seriesName = String(article.series || '').trim();
 
-  // 1) 기획 시리즈 글: 이전 화 / 다음 화 2열 배치
   if (seriesName) {
     const sameSeries = articles
       .filter(item => String(item.series || '').trim() === seriesName)
@@ -231,7 +280,6 @@ function buildFooterLinkBarHtml(articles, article) {
     `.trim();
   }
 
-  // 2) 일반 글: 관련 기사 3개를 가로 한 줄(3열)로 컴팩트하게 배치
   const sameCategory = articles.filter(
     item => item.slug !== article.slug && item.categoryKey === article.categoryKey
   );
@@ -272,26 +320,33 @@ function buildArticlePage(templateHtml, article, articles) {
   let htmlBody = marked.parse(article.body);
   htmlBody = htmlBody.replace(/<img(?![^>]*loading=)/g, '<img loading="lazy"');
 
+  const postingNode = {
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description,
+    image: article.thumbnail ? [ogImage] : [],
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl
+    },
+    author: {
+      '@type': 'Organization',
+      name: article.author || SITE_NAME,
+      url: SITE_URL
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL
+    }
+  };
+  if (article.dateStr) postingNode.datePublished = article.dateStr;
+  if (article.updatedStr) postingNode.dateModified = article.updatedStr;
+
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'NewsArticle',
-        headline: article.title,
-        description,
-        image: article.thumbnail ? [ogImage] : [],
-        datePublished: article.dateStr,
-        author: {
-          '@type': 'Organization',
-          name: article.author || SITE_NAME,
-          url: SITE_URL
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: SITE_NAME,
-          url: SITE_URL
-        }
-      },
+      postingNode,
       {
         '@type': 'BreadcrumbList',
         '@id': `${canonicalUrl}#breadcrumb`,
@@ -354,13 +409,16 @@ function buildSitemap(publishedArticles) {
 
   const postUrls = publishedArticles.map(a => ({
     loc: `${SITE_URL}${buildArticleUrl(a.slug)}`,
-    lastmod: a.dateStr || new Date().toISOString().slice(0, 10),
+    lastmod: a.updatedStr || a.dateStr || '',
     priority: '0.7'
   }));
 
   const xmlEntries = [
-    ...staticUrls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <priority>${u.priority}</priority>\n  </url>`),
-    ...postUrls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`)
+    ...staticUrls.map(u => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <priority>${u.priority}</priority>\n  </url>`),
+    ...postUrls.map(u => {
+      const lastmodTag = u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : '';
+      return `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>${lastmodTag}\n    <priority>${u.priority}</priority>\n  </url>`;
+    })
   ].join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlEntries}\n</urlset>\n`;
@@ -384,6 +442,7 @@ function run() {
       }
 
       const rawDate = parsePublishDate(meta.date);
+      const updatedDate = parsePublishDate(meta.updated || meta.lastmod);
       const slug = normalizeSlug(
         meta.slug || file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/i, '')
       );
@@ -403,10 +462,11 @@ function run() {
         featured: meta.featured === true || String(meta.featured).toLowerCase() === 'true',
         recommended: meta.recommended === true || String(meta.recommended).toLowerCase() === 'true',
         author: String(meta.author || `${SITE_NAME} 편집부`).trim(),
-        summary: String(meta.excerpt || meta.summary || meta.description || '').trim(),
+        summary: resolveSummary(meta, body, title),
         thumbnail: String(meta.thumbnail || '').trim(),
         rawDate,
         dateStr: formatDateStr(meta.date, rawDate),
+        updatedStr: formatDateStr(meta.updated || meta.lastmod, updatedDate),
         body
       };
     })
