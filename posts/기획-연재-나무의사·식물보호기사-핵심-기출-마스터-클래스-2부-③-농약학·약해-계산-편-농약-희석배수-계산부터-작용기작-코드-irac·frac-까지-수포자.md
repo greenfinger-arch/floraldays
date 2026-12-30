@@ -143,10 +143,10 @@ M 수험생은 첫 모의고사에서 농약학 계산 문항 5문제를 전부 
 ## <a id="series"></a>7. 관련 시리즈 모아보기
 
 * **[기획 연재: 나무의사·식물보호기사 핵심 기출 마스터 클래스 1편] [수목병리학 핵심 기출 편] "곰팡이·세균·바이러스·파이토플라스마 1초 감별법: 시험장에 반드시 나오는 수목병리학 빈출 병징·표징 및 생활사 암기 실무 SOP"**  
-  ➔ [나무의사 수목병리학 기출, 진균 세균 바이러스 감별, 녹병 기주교대 암기법 SOP](https://floraldays.com/study-pathology-part1)
+  ➔ [나무의사 수목병리학 기출, 진균 세균 바이러스 감별, 녹병 기주교대 암기법 SOP](/post/study-pathology-part1.html)
 
 * **[기획 연재: 나무의사·식물보호기사 핵심 기출 마스터 클래스 2편] [수목해충학·천적 생태 편] "식식성·흡즙성·천공성 해충의 가해 습성과 월동 형태 총정리: 수목해충학 과락을 막는 분류별 핵심 기출 실무 SOP"**  
-  ➔ [나무의사 수목해충학 기출, 식엽성 흡즙성 천공성 해충, 해충 월동 형태 암기법 SOP](https://floraldays.com/study-entomology-part2)
+  ➔ [나무의사 수목해충학 기출, 식엽성 흡즙성 천공성 해충, 해충 월동 형태 암기법 SOP](/post/study-entomology-part2.html)
 
 * **[기획 연재: 나무의사·식물보호기사 핵심 기출 마스터 클래스 3편] [농약학·약해 계산 편] \"농약 희석배수 계산부터 작용기작 코드(IRAC·FRAC)까지: 수포자도 5분 만에 마스터하는 농약학 핵심 공식 및 약해 방지 실무 SOP\"**  
   ➔ 농약 희석배수 계산 공식, ppm 퍼센트 변환, 유제 수화제 혼용 순서, IRAC FRAC 작용기작 코드 SOP
@@ -172,59 +172,3 @@ A2. '교호 살포(Rotation)'는 1차 방제 때 작용기작 코드 A번 농약
 
 수목진료 및 약제 처방 기준은 <a href="https://www.kofpi.or.kr" target="_blank" rel="noopener noreferrer">한국임업진흥원 수목진료 자료실</a>을 참고하세요.
 
----
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://floraldays.com/study-pesticide-part3#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "홈",
-          "item": "https://floraldays.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "나무의사·자격증",
-          "item": "https://floraldays.com/study.html"
-        },
-        {
-          "@type": "ListItem",
-          "name": "[기획 연재: 나무의사·식물보호기사 핵심 기출 마스터 클래스 2부. ③] [농약학·약해 계산 편]",
-          "position": 3,
-          "item": "https://floraldays.com/study-pesticide-part3"
-        }
-      ]
-    },
-    {
-      "@type": "NewsArticle",
-      "headline": "[기획 연재] 나무의사·식물보호기사 핵심 기출 마스터 클래스 2부. ③ [농약학·약해 계산 편] \"농약 희석배수 계산부터 작용기작 코드(IRAC·FRAC)까지: 수포자도 5분 만에 마스터하는 농약학 핵심 공식 및 약해 방지 실무 SOP\"",
-      "image": [
-        "https://floraldays.com/images/uploads/study-pesticide-part3.jpg"
-      ],
-      "datePublished": "2026-12-13T12:00:00+09:00",
-      "dateModified": "2026-12-13T12:00:00+09:00",
-      "author": {
-        "@type": "Organization",
-        "name": "Floraldays",
-        "url": "https://floraldays.com"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Floraldays",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://floraldays.com/images/logo.png"
-        }
-      },
-      "description": "기획 연재 나무의사 식물보호기사 핵심 기출 마스터 클래스 3부 농약학 편 지침서. 농약 희석배수 계산 공식, ppm 퍼센트 변환, IRAC FRAC 작용기작 코드 SOP."
-    }
-  ]
-}
-</script>

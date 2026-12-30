@@ -133,10 +133,10 @@ thumbnail: /images/uploads/trend-season2-soil-ec-part3.jpg
 ## <a id="series"></a>7. 관련 시리즈 모아보기
 
 * **[기획 연재: 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2. ①] [정밀 광량·스펙트럼 세팅 편] \"식물등 샀는데 왜 웃자랄까?: PPFD(광합성유효광량자속) 측정법, 수종별 일일적산광량(DLI) 세팅 및 스마트 타이머 자동화 실무 SOP\"**  
-  ➔ [식물등 PPFD 측정법, 일일적산광량 DLI 세팅, 역제곱 법칙, 스마트 플러그 자동화 SOP](https://floraldays.com/trend-season2-lighting-part1)
+  ➔ [식물등 PPFD 측정법, 일일적산광량 DLI 세팅, 역제곱 법칙, 스마트 플러그 자동화 SOP](/post/trend-season2-lighting-part1.html)
 
 * **[기획 연재: 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2. ②] [미기후·기류 & 습도 제어 편] \"통풍 부족으로 잎이 녹아내리는 참사 막기: 한국형 아파트 실내 기류(VPD) 설계, 서큘레이터·가습기 연동 자동화 실무 SOP\"**  
-  ➔ [실내 식물 통풍, 수증기압차 VPD 세팅, 서큘레이터 반사 기류 배치, 스마트 가습기 자동화 SOP](https://floraldays.com/trend-season2-microclimate-part2)
+  ➔ [실내 식물 통풍, 수증기압차 VPD 세팅, 서큘레이터 반사 기류 배치, 스마트 가습기 자동화 SOP](/post/trend-season2-microclimate-part2.html)
 
 * **[기획 연재: 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2. ③] [데이터 관수·영양(EC/pH) 관리 편] \"손가락으로 흙 찔러보기는 끝났다: 디지털 토양 수분·EC 센서 활용법, 배수성 배합토 황금비율 및 비료 장해(염류 집적) 방지 SOP\"**  
   ➔ 토양 수분 센서 활용법, EC pH 측정기 염류 집적 플러싱, 관엽식물 배합토 황금비율 SOP
@@ -157,59 +157,3 @@ A2. **'매우 정확한 관찰입니다. 습도가 70% 이상으로 높아지면
 
 > 💡 스마트 홈가드닝 및 도시농업 정보는 <a href="https://www.modunong.or.kr" target="_blank" rel="noopener noreferrer">농림축산식품부 모두가 도시농부 포털</a>을 참고하세요.
 
----
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://floraldays.com/trend-season2-soil-ec-part3#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "홈",
-          "item": "https://floraldays.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "식물 트렌드 & 스마트 가드닝",
-          "item": "https://floraldays.com/trend.html"
-        },
-        {
-          "@type": "ListItem",
-          "name": "[기획 연재: 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2. ③] [데이터 관수·영양(EC/pH) 관리 편]",
-          "position": 3,
-          "item": "https://floraldays.com/trend-season2-soil-ec-part3"
-        }
-      ]
-    },
-    {
-      "@type": "NewsArticle",
-      "headline": "[기획 연재] 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2. ③ [데이터 관수·영양(EC/pH) 관리 편] \"손가락으로 흙 찔러보기는 끝났다: 디지털 토양 수분·EC 센서 활용법, 배수성 배합토 황금비율 및 비료 장해(염류 집적) 방지 SOP\"",
-      "image": [
-        "https://floraldays.com/images/uploads/trend-season2-soil-ec-part3.jpg"
-      ],
-      "datePublished": "2026-12-23T12:00:00+09:00",
-      "dateModified": "2026-12-23T12:00:00+09:00",
-      "author": {
-        "@type": "Organization",
-        "name": "Floraldays",
-        "url": "https://floraldays.com"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Floraldays",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://floraldays.com/images/logo.png"
-        }
-      },
-      "description": "기획 연재 하이엔드 스마트 가드닝 & 플랜테리어 마스터 클래스 시즌 2 제3부 데이터 관수 및 영양 관리 편 가이드. 토양 수분 센서 활용법, EC pH 측정기 염류 집적 플러싱, 관엽식물 배합토 황금비율 SOP."
-    }
-  ]
-}
-</script>
